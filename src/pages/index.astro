@@ -298,6 +298,12 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
                     "name": "HTB Certified Junior Cybersecurity Associate (CJCA)",
                     "credentialCategory": "certificate",
                     "recognizedBy": { "@type": "Organization", "name": "Hack The Box", "url": "https://www.hackthebox.com" }
+                },
+                {
+                    "@type": "EducationalOccupationalCredential",
+                    "name": "HTB Certified Web Exploitation Specialist (CWES)",
+                    "credentialCategory": "certificate",
+                    "recognizedBy": { "@type": "Organization", "name": "Hack The Box", "url": "https://www.hackthebox.com" }
                 }
             ],
             "sameAs": [
@@ -522,7 +528,9 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
             </div>
 
             <p class="hero-subtext">
-                <i class="fas fa-terminal"></i> Automating offensive security workflows with AI &amp; Code.
+                <i class="fas fa-terminal"></i> Hack The Box certified as a Web Exploitation Specialist (CWES) and Junior Cybersecurity Associate (CJCA).
+                <br>
+                Automating offensive security workflows with AI &amp; Code.
             </p>
 
             <div class="hero-buttons">
@@ -601,8 +609,9 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
                             </p>
                             <p>
                                 <span class="terminal-prompt-sm">$</span>
-                                I'm now leveling up on <span class="highlight">Hack The Box Academy</span> and{' '}
-                                <span class="highlight">Hack The Box Labs</span>, while starting{' '}
+                                I earned the <span class="highlight">CWES</span> and <span class="highlight">CJCA</span> certifications through{' '}
+                                <span class="highlight">Hack The Box Academy</span>. I continue to practice on{' '}
+                                <span class="highlight">Hack The Box Labs</span> and{' '}
                                 <span class="highlight">PortSwigger Web Security Academy</span> to deepen my web exploitation skills.
                             </p>
                             <p>
@@ -932,7 +941,7 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
                 <span class="title-decorator">/&gt;</span>
             </h2>
             <p class="section-subtitle">
-                <i class="fas fa-award"></i> 43 Certificates &amp; Badges earned
+                <i class="fas fa-award"></i> 44 Certificates &amp; Badges earned
             </p>
 
             <!-- Tabs -->
@@ -944,7 +953,7 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
                     <i class="fas fa-flask"></i> PentesterLab <span class="tab-count">19</span>
                 </button>
                 <button class="cert-tab" data-tab="hackthebox">
-                    <i class="fas fa-cube"></i> Hack The Box <span class="tab-count">7</span>
+                    <i class="fas fa-cube"></i> Hack The Box <span class="tab-count">8</span>
                 </button>
             </div>
 
@@ -1215,6 +1224,16 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
             <!-- Hack The Box certificates -->
             <div class="cert-tab-content" id="tab-hackthebox">
                 <div class="certs-grid">
+                    <div class="cert-card" data-animate>
+                        <div class="cert-image-wrapper">
+                            <img src="images/optimized/htb-cwes.webp" alt="Hack The Box Certified Web Exploitation Specialist (CWES) certificate awarded to Ilias Georgopoulos" class="cert-image" loading="lazy">
+                            <div class="cert-overlay"><i class="fas fa-expand"></i></div>
+                        </div>
+                        <div class="cert-info">
+                            <h3>Certified Web Exploitation Specialist (CWES)</h3>
+                            <p><time datetime="2026-12-15">15 Dec 2026</time></p>
+                        </div>
+                    </div>
                     <div class="cert-card" data-animate>
                         <div class="cert-image-wrapper">
                             <img src="images/optimized/htb-cjca.webp" alt="Hack The Box Certified Junior Cybersecurity Associate (CJCA) certificate awarded to Ilias Georgopoulos" class="cert-image" loading="lazy">
