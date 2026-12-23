@@ -15,6 +15,7 @@ export async function getStaticPaths() {
 interface Props { entry: CollectionEntry<'guides'>; html: string }
 const { entry, html } = Astro.props;
 const { data } = entry;
+const hasContents = /\bid=["']contents["']/.test(html);
 const path = `/guides/${entry.id}/`;
 const site = Astro.site ?? new URL('https://ilias1988.me');
 const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
@@ -55,8 +56,8 @@ const breadcrumbs = {
       <h1>{data.title}</h1>
       <p class="guide-summary">{data.summary}</p>
       <div class="guide-byline"><span>By Ilias Georgopoulos</span><time datetime={data.publishedAt.toISOString()}>{date.format(data.publishedAt)}</time><span>{data.readingMinutes} min read</span></div>
-      <a class="guide-link guide-contents-link" href="#contents">Jump to contents ↓</a>
-      <img class="guide-cover" src={data.cover} alt={data.coverAlt} width="1200" height="630" fetchpriority="high" decoding="async" />
+      {hasContents && <a class="guide-link guide-contents-link" href="#contents">Jump to contents ↓</a>}
+      <img class="guide-cover" src={data.cover} alt={data.coverAlt} width={data.coverWidth} height={data.coverHeight} fetchpriority="high" decoding="async" />
     </header>
     <div class="guide-prose" set:html={html} />
     <footer class="guide-article-footer"><a href="/guides/">← All guides</a><a href="/glossary/">Cybersecurity glossary ↗</a></footer>

@@ -23,7 +23,7 @@ const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UT
     <div class="guides-library-heading"><h2 id="guides-library-title">Explore the guides</h2><p>Clear explanations. Practical workflows.</p></div>
     <div class="guide-cards">
       {guides.map(entry => <article class="guide-card">
-        <a class="guide-card-image" href={`/guides/${entry.id}/`} tabindex="-1" aria-hidden="true"><img src={entry.data.cover} alt="" width="1200" height="630" loading="lazy" decoding="async" /></a>
+        <a class="guide-card-image" href={`/guides/${entry.id}/`} tabindex="-1" aria-hidden="true"><img src={entry.data.cover} alt="" width={entry.data.coverWidth} height={entry.data.coverHeight} loading="lazy" decoding="async" /></a>
         <div class="guide-card-content">
           <p class="guide-eyebrow">{entry.data.category}</p>
           <h3><a href={`/guides/${entry.id}/`}>{entry.data.title}</a></h3>

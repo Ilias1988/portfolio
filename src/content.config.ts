@@ -114,6 +114,8 @@ const guides = defineCollection({
     updatedAt: z.coerce.date().optional(),
     readingMinutes: z.number().int().positive(),
     cover: z.string().startsWith('/images/guides/'),
+    coverWidth: z.number().int().positive().default(1200),
+    coverHeight: z.number().int().positive().default(630),
     coverAlt: z.string().min(5),
     html: z.string().min(1),
     draft: z.boolean().default(false),

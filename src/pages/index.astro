@@ -929,7 +929,7 @@ const featuredGuide = publicGuides[0];
 
                 {featuredGuide && (
                     <article class="knowledge-guide-feature" data-animate>
-                        <a href={`/guides/${featuredGuide.id}/`} tabindex="-1" aria-hidden="true"><img src={featuredGuide.data.cover} alt="" width="1200" height="630" loading="lazy" decoding="async" /></a>
+                        <a href={`/guides/${featuredGuide.id}/`} tabindex="-1" aria-hidden="true"><img src={featuredGuide.data.cover} alt="" width={featuredGuide.data.coverWidth} height={featuredGuide.data.coverHeight} loading="lazy" decoding="async" /></a>
                         <div>
                             <p class="guide-eyebrow">Learning resources · {publicGuides.length} {publicGuides.length === 1 ? 'guide' : 'guides'}</p>
                             <h3><a href="/guides/">Practical Guides</a></h3>
