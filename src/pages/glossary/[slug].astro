@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import glossary from '../../data/glossary.json';
+import '../../styles/glossary.css';
+
+export function getStaticPaths() {
+  return glossary.terms.map(term => ({ params: { slug: term.slug }, props: { term } }));
+}
+const { term } = Astro.props;
+const topic = glossary.topics.find(topic => topic.id === term.topics[0]);
+const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(term.updatedAt));
+const schema = {
+  '@context': 'https://schema.org', '@type': 'DefinedTerm',
+  name: term.title, description: term.summary,
+  url: new URL(`/glossary/${term.slug}/`, Astro.site).href,
+  inDefinedTermSet: new URL('/glossary/', Astro.site).href,
+};
+---
+
+<BaseLayout title={`${term.title} | Cybersecurity Glossary | Ilias Georgopoulos`}
+  description={term.summary} canonicalPath={`/glossary/${term.slug}/`} currentPath="/glossary/"
+  image={null}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  <article class="glossary-detail container">
+    <nav class="glossary-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/glossary/">Glossary</a><span aria-hidden="true">/</span><span>{term.title}</span></nav>
+    <header class="glossary-detail-header">
+      <a class="glossary-eyebrow" href={`/glossary/?topic=${topic?.id ?? ''}`}>{topic?.title}</a>
+      <h1>{term.title}</h1>
+      <p class="glossary-detail-meta">By Ilias Georgopoulos · Last updated <time datetime={term.updatedAt}>{date}</time></p>
+    </header>
+    <div class="glossary-prose" set:html={term.html} />
+    <footer class="glossary-detail-footer">
+      <p>Part of the Cybersecurity Glossary by Ilias Georgopoulos.</p>
+      <a class="glossary-text-link" href="/glossary/">← Browse all {glossary.terms.length} terms</a>
+    </footer>
+  </article>
+</BaseLayout>

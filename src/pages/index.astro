@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import CloudflareAnalytics from '../components/CloudflareAnalytics.astro';
+import glossary from '../data/glossary.json';
 import '../styles/portfolio.css';
 
 const publicWriteups = (await getCollection('writeups', ({ data }) => !data.draft))
@@ -504,6 +505,7 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
                 <li><a href="#certifications" class="nav-link">Certs</a></li>
                 <li><a href="#tools" class="nav-link">Tools</a></li>
                 <li><a href="#projects" class="nav-link">Projects</a></li>
+                <li><a href="/glossary/" class="nav-link">Glossary</a></li>
                 <li><a href="#contact" class="nav-link">Contact</a></li>
             </ul>
         </div>
@@ -1531,6 +1533,15 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
             </p>
 
             <div class="projects-grid">
+                <article class="project-card" data-animate>
+                    <div class="project-header">
+                        <div class="project-icon"><i class="fas fa-book-open" aria-hidden="true"></i></div>
+                        <div class="project-links"><a href="/glossary/" aria-label="Explore the cybersecurity glossary"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+                    </div>
+                    <h3 class="project-title"><a href="/glossary/">Cybersecurity Glossary</a></h3>
+                    <p class="project-description">{glossary.terms.length} cybersecurity terms across {glossary.topics.length} topics, with searchable definitions and linked explanations. An educational reference for learners and security practitioners.</p>
+                    <div class="project-tags"><span>Educational Resource</span><span>Cybersecurity</span><span>Astro</span></div>
+                </article>
                 <!-- Project 1 -->
                 <div class="project-card" data-animate>
                     <div class="project-header">

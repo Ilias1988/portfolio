@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import glossary from '../../data/glossary.json';
+import '../../styles/glossary.css';
+
+const { terms, topics } = glossary;
+const letters = [...new Set(terms.map(term => term.title[0].toUpperCase()))].sort();
+const schema = {
+  '@context': 'https://schema.org', '@type': 'DefinedTermSet',
+  name: 'Cybersecurity Glossary', url: new URL('/glossary/', Astro.site).href,
+  description: 'A searchable cybersecurity reference by Ilias Georgopoulos.',
+  creator: { '@type': 'Person', name: 'Ilias Georgopoulos' },
+};
+---
+
+<BaseLayout title="Cybersecurity Glossary | Ilias Georgopoulos"
+  description={`Explore ${terms.length} cybersecurity terms across web security, authentication, APIs, cryptography, standards and security tools. By Ilias Georgopoulos.`}
+  canonicalPath="/glossary/" image={null}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  <section class="glossary-hero">
+    <div class="container glossary-hero-grid">
+      <div>
+        <p class="glossary-eyebrow">Knowledge / Educational resource</p>
+        <h1>Cybersecurity<br /><span>Glossary<span aria-hidden="true">_</span></span></h1>
+        <p class="glossary-lead">A clear starting point for the terms behind web security, authentication and the tools you use.</p>
+        <a class="glossary-text-link" href="#reference">Explore the reference <span aria-hidden="true">↓</span></a>
+      </div>
+      <aside class="glossary-origin" aria-label="About this collection">
+        <p class="glossary-eyebrow">Security reference</p>
+        <div class="glossary-stats"><p><strong>{terms.length}</strong><span>terms</span></p><p><strong>{topics.length}</strong><span>topics</span></p></div>
+        <p>Created by Ilias Georgopoulos. Clear definitions, linked explanations and topic-based browsing.</p>
+        <a href="/glossary/data.json" download="cybersecurity-glossary.json">Download the collection <span>JSON ↗</span></a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="reference" class="glossary-library container" aria-labelledby="reference-title">
+    <div class="glossary-library-heading"><h2 id="reference-title">Find a term</h2><p>Browse A–Z or explore a topic.</p></div>
+    <form class="glossary-filters" id="glossary-filters" role="search" hidden>
+      <div class="glossary-search-field"><label for="glossary-query">Search terms and definitions</label><input id="glossary-query" type="search" name="q" placeholder="Try XSS, OAuth2 or access control" autocomplete="off" aria-controls="glossary-results" /></div>
+      <div><label for="glossary-topic">Topic</label><select name="topic" id="glossary-topic" aria-controls="glossary-results"><option value="">All topics</option>{topics.map(topic => <option value={topic.id}>{topic.title}</option>)}</select></div>
+      <fieldset class="glossary-letters"><legend>First letter</legend><button type="button" data-letter="" aria-pressed="true">All</button>{letters.map(letter => <button type="button" data-letter={letter} aria-pressed="false">{letter}</button>)}</fieldset>
+      <div class="glossary-results-bar"><p id="glossary-count" role="status" aria-atomic="true">{terms.length} terms</p><button id="glossary-reset" type="reset">Clear filters</button></div>
+    </form>
+    <noscript><p class="glossary-notice">All {terms.length} terms are listed below. Use your browser’s Find command to locate a term.</p></noscript>
+    <div id="glossary-results" class="glossary-grid">
+      {terms.map(term => <article class="glossary-card" data-term data-search={`${term.title} ${term.summary}`.toLowerCase()} data-topics={term.topics.join(' ')} data-letter={term.title[0].toUpperCase()}>
+        <p class="glossary-card-topic">{topics.find(topic => topic.id === term.topics[0])?.title}</p>
+        <h3><a href={`/glossary/${term.slug}/`}>{term.title}<span aria-hidden="true">↗</span></a></h3>
+        <p>{term.summary}</p>
+      </article>)}
+    </div>
+    <div id="glossary-empty" class="glossary-empty" hidden><h3>No matching terms</h3><p>Try a shorter query or clear the topic and letter filters.</p></div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#glossary-filters')!;
+  const query = document.querySelector<HTMLInputElement>('#glossary-query')!;
+  const topic = document.querySelector<HTMLSelectElement>('#glossary-topic')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-term]')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-letter]')];
+  const count = document.querySelector<HTMLElement>('#glossary-count')!;
+  const empty = document.querySelector<HTMLElement>('#glossary-empty')!;
+  let letter = '';
+
+  function filter(updateUrl = true) {
+    const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let matches = 0;
+    for (const card of cards) {
+      const visible = words.every(word => (card.dataset.search ?? '').includes(word))
+        && (!topic.value || (card.dataset.topics ?? '').split(' ').includes(topic.value))
+        && (!letter || card.dataset.letter === letter);
+      card.hidden = !visible;
+      if (visible) matches++;
+    }
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.letter === letter));
+    count.textContent = `${matches} of ${cards.length} terms`;
+    empty.hidden = matches !== 0;
+    if (updateUrl) {
+      const url = new URL(location.href);
+      for (const [key, value] of [['q', query.value.trim()], ['topic', topic.value], ['letter', letter]]) {
+        if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
+      }
+      if ([...topic.options].some(option => option.value && `#${option.value}` === url.hash)) url.hash = '';
+      history.replaceState(null, '', url);
+    }
+  }
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    query.value = params.get('q') ?? '';
+    topic.value = params.get('topic') ?? location.hash.slice(1);
+    if (topic.selectedIndex < 0) topic.value = '';
+    const candidate = params.get('letter') ?? '';
+    letter = buttons.some(button => button.dataset.letter === candidate) ? candidate : '';
+    filter(false);
+  }
+  form.hidden = false;
+  form.addEventListener('submit', event => { event.preventDefault(); filter(); });
+  query.addEventListener('input', () => filter());
+  topic.addEventListener('change', () => filter());
+  for (const button of buttons) button.addEventListener('click', () => { letter = button.dataset.letter ?? ''; filter(); });
+  form.addEventListener('reset', event => {
+    event.preventDefault(); query.value = ''; topic.value = ''; letter = ''; filter(); query.focus();
+  });
+  window.addEventListener('popstate', restore);
+  window.addEventListener('hashchange', restore);
+  restore();
+</script>
