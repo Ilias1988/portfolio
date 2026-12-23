@@ -9,6 +9,8 @@ export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL('https://ilias1988.me');
   const writeups = await getCollection('writeups', ({ data }) => !data.draft);
   const labs = await getCollection('labs', ({ data }) => !data.draft);
+  const guides = await getCollection('guides', ({ data }) => !data.draft);
+  const guidesLastModified = latestDate(guides.map(({ data }) => data.updatedAt ?? data.publishedAt), new Date('2026-12-23T00:00:00Z'));
   const writeupsLastModified = latestDate(
     writeups.map(({ data }) => data.updatedAt ?? data.publishedAt),
     WRITEUP_COLLECTIONS_LAST_MODIFIED,
@@ -53,5 +55,6 @@ export const GET: APIRoute = async ({ site }) => {
       ),
     }] : []),
     { loc: new URL('/labs/', origin).href, lastmod: labsLastModified },
+    ...(guides.length ? [{ loc: new URL('/guides/', origin).href, lastmod: guidesLastModified }] : []),
   ]);
 };

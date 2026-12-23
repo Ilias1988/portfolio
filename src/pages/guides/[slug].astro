@@ -1,0 +1,64 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { resolveGuideLinks } from '../../lib/guides';
+import '../../styles/guides.css';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides', ({ data }) => !data.draft);
+  const publishedIds = new Set(guides.map(entry => entry.id));
+  return guides.map(entry => ({
+    params: { slug: entry.id },
+    props: { entry, html: resolveGuideLinks(entry.data.html, publishedIds) },
+  }));
+}
+interface Props { entry: CollectionEntry<'guides'>; html: string }
+const { entry, html } = Astro.props;
+const { data } = entry;
+const path = `/guides/${entry.id}/`;
+const site = Astro.site ?? new URL('https://ilias1988.me');
+const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const schema = {
+  '@context': 'https://schema.org', '@type': ['Article', 'TechArticle'],
+  headline: data.title, description: data.summary,
+  datePublished: data.publishedAt.toISOString(),
+  dateModified: (data.updatedAt ?? data.publishedAt).toISOString(),
+  author: { '@type': 'Person', name: 'Ilias Georgopoulos', url: site.href },
+  publisher: { '@type': 'Person', name: 'Ilias Georgopoulos', url: site.href },
+  image: new URL(data.cover, site).href, url: new URL(path, site).href,
+  mainEntityOfPage: new URL(path, site).href,
+  articleSection: data.category, keywords: data.tags.join(', '), inLanguage: 'en',
+};
+const breadcrumbs = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: site.href },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', site).href },
+    { '@type': 'ListItem', position: 3, name: data.title, item: new URL(path, site).href },
+  ],
+};
+---
+
+<BaseLayout title={`${data.title} | Ilias Georgopoulos`} description={data.summary}
+  canonicalPath={path} currentPath="/guides/" ogType="article" image={data.cover}>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={data.publishedAt.toISOString()} />
+    <meta property="article:modified_time" content={(data.updatedAt ?? data.publishedAt).toISOString()} />
+    <meta property="og:image:alt" content={data.coverAlt} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replace(/</g, '\\u003c')} />
+  </Fragment>
+  <article class="guide-article container">
+    <header class="guide-article-header">
+      <nav class="guide-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span>{data.category}</span></nav>
+      <p class="guide-eyebrow">{data.category} / Practical guide</p>
+      <h1>{data.title}</h1>
+      <p class="guide-summary">{data.summary}</p>
+      <div class="guide-byline"><span>By Ilias Georgopoulos</span><time datetime={data.publishedAt.toISOString()}>{date.format(data.publishedAt)}</time><span>{data.readingMinutes} min read</span></div>
+      <a class="guide-link guide-contents-link" href="#contents">Jump to contents ↓</a>
+      <img class="guide-cover" src={data.cover} alt={data.coverAlt} width="1200" height="630" fetchpriority="high" decoding="async" />
+    </header>
+    <div class="guide-prose" set:html={html} />
+    <footer class="guide-article-footer"><a href="/guides/">← All guides</a><a href="/glossary/">Cybersecurity glossary ↗</a></footer>
+  </article>
+</BaseLayout>

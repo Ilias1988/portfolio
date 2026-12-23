@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/guides.css';
+
+const guides = (await getCollection('guides', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<BaseLayout title="Security Guides | Ilias Georgopoulos"
+  description="Practical guides to security tools, web testing workflows and cybersecurity learning resources by Ilias Georgopoulos."
+  canonicalPath="/guides/" noindex={guides.length === 0}>
+  <section class="guides-hero">
+    <div class="container">
+      <p class="guide-eyebrow">Learn / Practice / Reference</p>
+      <h1>Security <span>Guides_</span></h1>
+      <p>Practical guides to security tools, testing workflows and learning resources. Build understanding one step at a time.</p>
+      <div class="guides-meta"><span>{guides.length} {guides.length === 1 ? 'guide' : 'guides'}</span><span>By Ilias Georgopoulos</span><a href="/glossary/">Explore the glossary ↗</a></div>
+    </div>
+  </section>
+  <section class="guides-library container" aria-labelledby="guides-library-title">
+    <div class="guides-library-heading"><h2 id="guides-library-title">Explore the guides</h2><p>Clear explanations. Practical workflows.</p></div>
+    <div class="guide-cards">
+      {guides.map(entry => <article class="guide-card">
+        <a class="guide-card-image" href={`/guides/${entry.id}/`} tabindex="-1" aria-hidden="true"><img src={entry.data.cover} alt="" width="1200" height="630" loading="lazy" decoding="async" /></a>
+        <div class="guide-card-content">
+          <p class="guide-eyebrow">{entry.data.category}</p>
+          <h3><a href={`/guides/${entry.id}/`}>{entry.data.title}</a></h3>
+          <p>{entry.data.summary}</p>
+          <div class="guide-card-meta"><time datetime={entry.data.publishedAt.toISOString()}>{date.format(entry.data.publishedAt)}</time><span>{entry.data.readingMinutes} min read</span></div>
+          <a class="guide-link" href={`/guides/${entry.id}/`}>Read guide <span aria-hidden="true">→</span></a>
+        </div>
+      </article>)}
+    </div>
+  </section>
+</BaseLayout>

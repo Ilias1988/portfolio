@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const writeups = defineCollection({
@@ -103,4 +103,21 @@ const labs = defineCollection({
   }),
 });
 
-export const collections = { writeups, labs };
+const guides = defineCollection({
+  loader: file('./src/data/guides.json'),
+  schema: z.object({
+    title: z.string().min(5),
+    summary: z.string().min(30).max(240),
+    category: z.string().min(3),
+    tags: z.array(z.string()).min(1),
+    publishedAt: z.coerce.date(),
+    updatedAt: z.coerce.date().optional(),
+    readingMinutes: z.number().int().positive(),
+    cover: z.string().startsWith('/images/guides/'),
+    coverAlt: z.string().min(5),
+    html: z.string().min(1),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { writeups, labs, guides };

@@ -16,6 +16,9 @@ export const GET: APIRoute = async ({ site }) => {
     );
   const labs = (await getCollection('labs', ({ data }) => !data.draft))
     .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+  const guides = (await getCollection('guides', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+
   const writeupSections = [
     { type: 'machine', heading: 'Hack The Box Machines', archive: '/writeups/machines/' },
     { type: 'challenge', heading: 'Hack The Box Challenges', archive: '/writeups/challenges/' },
@@ -49,6 +52,15 @@ export const GET: APIRoute = async ({ site }) => {
       ]
     : [];
 
+  const guideLines = guides.length > 0 ? [
+    '## Security Guides',
+    '',
+    ...guides.map(({ id, data }) =>
+      `- [${data.title}](${absolute(`/guides/${id}/`)}): ${clean(data.summary)}`,
+    ),
+    '',
+  ] : [];
+
   const body = [
     '# Ilias Georgopoulos Cybersecurity Portfolio',
     '',
@@ -59,6 +71,7 @@ export const GET: APIRoute = async ({ site }) => {
     '## Start Here',
     '',
     `- [Portfolio home](${absolute('/')}): Profile, skills, certifications, selected tools, projects and contact links.`,
+    `- [Security guides](${absolute('/guides/')}): Practical guides to security tools, web testing workflows and learning resources.`,
     `- [Cybersecurity glossary](${absolute('/glossary/')}): Educational reference by Ilias Georgopoulos; searchable terms, topic filters and individual definitions.`,
     `- [Write-ups archive](${absolute('/writeups/')}): All published Hack The Box Machines, Challenges, Sherlocks and retired Pro Labs.`,
     `- [Security research labs](${absolute('/labs/')}): Controlled red-team, Windows, network-security and detection-engineering experiments.`,
@@ -67,6 +80,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     ...writeupSections,
     ...labLines,
+    ...guideLines,
     '## Optional',
     '',
     '- [GitHub](https://github.com/Ilias1988): Source repositories and security tooling by Ilias1988.',

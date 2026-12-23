@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import CloudflareAnalytics from '../components/CloudflareAnalytics.astro';
 import glossary from '../data/glossary.json';
 import '../styles/portfolio.css';
+import '../styles/guides.css';
 
 const publicWriteups = (await getCollection('writeups', ({ data }) => !data.draft))
     .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
@@ -42,6 +43,9 @@ const writeupGroups = [
     return { ...group, entries, latest: entries[0] };
 });
 const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0];
+const publicGuides = (await getCollection('guides', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const featuredGuide = publicGuides[0];
 ---
 
 <!DOCTYPE html>
@@ -501,6 +505,7 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
                 <li><a href="#roadmap" class="nav-link">Roadmap</a></li>
                 <li><a href="/writeups/" class="nav-link">Write-ups</a></li>
                 <li><a href="/labs/" class="nav-link">Labs</a></li>
+                <li><a href="/guides/" class="nav-link">Guides</a></li>
                 <li><a href="#certifications" class="nav-link">Certs</a></li>
                 <li><a href="#tools" class="nav-link">Tools</a></li>
                 <li><a href="#projects" class="nav-link">Projects</a></li>
@@ -921,6 +926,19 @@ const featuredLab = publicLabs.find(({ data }) => data.featured) ?? publicLabs[0
                     )}
                     <a class="knowledge-link" href="/labs/">Explore security labs <i class="fas fa-arrow-right"></i></a>
                 </article>
+
+                {featuredGuide && (
+                    <article class="knowledge-guide-feature" data-animate>
+                        <a href={`/guides/${featuredGuide.id}/`} tabindex="-1" aria-hidden="true"><img src={featuredGuide.data.cover} alt="" width="1200" height="630" loading="lazy" decoding="async" /></a>
+                        <div>
+                            <p class="guide-eyebrow">Learning resources · {publicGuides.length} {publicGuides.length === 1 ? 'guide' : 'guides'}</p>
+                            <h3><a href="/guides/">Practical Guides</a></h3>
+                            <p>Security tools, testing workflows and learning resources explained step by step.</p>
+                            <a class="guide-link" href={`/guides/${featuredGuide.id}/`}>{featuredGuide.data.title} →</a>
+                            <a class="guide-link" href="/guides/">Browse all guides ↗</a>
+                        </div>
+                    </article>
+                )}
 
             </div>
         </div>
