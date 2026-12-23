@@ -16,9 +16,6 @@ export const GET: APIRoute = async ({ site }) => {
     );
   const labs = (await getCollection('labs', ({ data }) => !data.draft))
     .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-  const bugBounty = (await getCollection('bugBounty', ({ data }) => !data.draft))
-    .sort((a, b) => a.data.order - b.data.order);
-
   const writeupSections = [
     { type: 'machine', heading: 'Hack The Box Machines', archive: '/writeups/machines/' },
     { type: 'challenge', heading: 'Hack The Box Challenges', archive: '/writeups/challenges/' },
@@ -52,17 +49,6 @@ export const GET: APIRoute = async ({ site }) => {
       ]
     : [];
 
-  const bugBountyLines = bugBounty.length > 0
-    ? [
-        '## Bug Bounty Research',
-        '',
-        ...bugBounty.map(({ id, data }) =>
-          `- [${data.title}](${absolute(`/bug-bounty/${id}/`)}): ${clean(data.summary)}`,
-        ),
-        '',
-      ]
-    : [];
-
   const body = [
     '# Ilias Georgopoulos Cybersecurity Portfolio',
     '',
@@ -76,13 +62,11 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Cybersecurity glossary](${absolute('/glossary/')}): Educational reference by Ilias Georgopoulos; searchable terms, topic filters and individual definitions.`,
     `- [Write-ups archive](${absolute('/writeups/')}): All published Hack The Box Machines, Challenges, Sherlocks and retired Pro Labs.`,
     `- [Security research labs](${absolute('/labs/')}): Controlled red-team, Windows, network-security and detection-engineering experiments.`,
-    `- [Bug bounty research](${absolute('/bug-bounty/')}): Published case studies with stated triage outcomes and separate educational technique guides using synthetic examples.`,
     `- [RSS feed](${absolute('/rss.xml')}): Chronological feed of public write-ups.`,
     `- [Sitemap index](${absolute('/sitemap-index.xml')}): Machine-readable inventory of public site URLs.`,
     '',
     ...writeupSections,
     ...labLines,
-    ...bugBountyLines,
     '## Optional',
     '',
     '- [GitHub](https://github.com/Ilias1988): Source repositories and security tooling by Ilias1988.',
