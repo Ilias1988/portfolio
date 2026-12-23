@@ -16,9 +16,13 @@ checks the live key before submitting to `https://api.indexnow.org/indexnow`.
 IndexNow shares notifications with participating engines, including Bing and Yandex.
 Google Search Console and webmaster-account verification are separate.
 
-Transient network failures, HTTP 429, and server failures are retried. Notification failures
+Transient network failures, HTTP 429, and server failures are retried. A temporary HTTP 403
+while a newly published ownership key propagates is retried up to five times at 15-second intervals. Notification failures
 produce workflow warnings without rolling back or blocking the successful Pages deployment.
 Inspect the notification step after a warning; accepted requests return HTTP 200 or 202.
 Acceptance does not guarantee crawling, indexing, or ranking. Keep sitemap submission enabled.
 
 Checks: `npm run test:indexnow`, `npm run check`, and `npm run build`.
+
+To retry submission of all current public pages, run the deployment workflow manually
+with `indexnow_resubmit_all` enabled. Normal pushes only submit changed URLs.

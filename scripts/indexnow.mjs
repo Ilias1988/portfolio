@@ -67,15 +67,15 @@ export async function buildManifest(root = 'dist') {
   return manifest;
 }
 
-async function request(url, options = {}) {
+async function request(url, options = {}, retryKeyVerification = false) {
   let error;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     try {
       const response = await fetch(url, {...options, redirect:'error', signal:AbortSignal.timeout(20000), headers:{'Cache-Control':'no-cache', ...options.headers}});
-      if (response.status !== 429 && response.status < 500) return response;
+      if (response.status !== 429 && response.status < 500 && !(retryKeyVerification && response.status === 403)) return response;
       error = new Error(`HTTP ${response.status} from ${url}`);
     } catch (caught) { error = caught; }
-    if (attempt < 3) await pause(2000 * 2 ** attempt);
+    if (attempt < 5) await pause(retryKeyVerification ? 15000 : Math.min(2000 * 2 ** attempt, 15000));
   }
   throw error;
 }
@@ -101,7 +101,10 @@ async function notify() {
     if (attempt === 5) throw new Error('The expected deployment is not live yet; no URLs submitted.');
     await pause(5000);
   }
-  const urls = changedUrls(before, after);
+  const changed = changedUrls(before, after);
+  const urls = process.env.INDEXNOW_RESUBMIT_ALL === 'true'
+    ? [...new Set([...changed, ...Object.keys(after.pages)])].sort()
+    : changed;
   if (!urls.length) { console.log('No changed public pages; no IndexNow request needed.'); return; }
   const key = (await readFile(`public/${KEY_FILE}`, 'utf8')).trim();
   if (!/^[a-zA-Z0-9-]{8,128}$/.test(key)) throw new Error('Invalid IndexNow key');
@@ -112,7 +115,7 @@ async function notify() {
     const response = await request('https://api.indexnow.org/indexnow', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body:JSON.stringify({host:new URL(SITE).host, key, keyLocation:`${SITE}/${KEY_FILE}`, urlList:batch}),
-    });
+    }, true);
     if (![200,202].includes(response.status)) throw new Error(`IndexNow rejected submission: HTTP ${response.status}`);
     const message = `IndexNow accepted ${batch.length} new, updated or removed URLs (HTTP ${response.status}).`;
     console.log(message);

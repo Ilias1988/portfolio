@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      indexnow_resubmit_all:
+        description: Resubmit all public URLs to IndexNow after deployment
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -46,4 +52,6 @@ jobs:
       - name: Notify search engines with IndexNow
         if: steps.indexnow_before.outcome == 'success'
         continue-on-error: true
+        env:
+          INDEXNOW_RESUBMIT_ALL: ${{ inputs.indexnow_resubmit_all || false }}
         run: node scripts/indexnow.mjs notify
