@@ -31,6 +31,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Checkout notification script
+        uses: actions/checkout@v6
+
+      - name: Capture previously published pages
+        id: indexnow_before
+        continue-on-error: true
+        run: node scripts/indexnow.mjs snapshot
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Notify search engines with IndexNow
+        if: steps.indexnow_before.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs notify
