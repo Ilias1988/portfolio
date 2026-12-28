@@ -56,3 +56,6 @@
 .guides-library :focus-visible,.guide-article :focus-visible,.knowledge-guide-feature :focus-visible{outline:2px solid var(--accent-green);outline-offset:4px}
 @media(max-width:768px){.guide-cards{grid-template-columns:1fr}.knowledge-guide-feature{grid-template-columns:1fr}.knowledge-guide-feature>img{max-width:480px}.guides-library-heading{display:block}.guides-library-heading p{margin-top:10px}}
 @media(max-width:480px){.guides-hero{padding-top:110px}.guide-article{padding-top:100px}.guide-card-content{padding:22px}.guide-prose{font-size:.95rem}.guide-prose th,.guide-prose td{padding:12px;min-width:150px}.guide-breadcrumbs{margin-bottom:28px}}
+
+/* Keep the supplied transparent OWASP mark legible on dark site surfaces. */
+img[src="/images/guides/owasp-top-10-2025-practical-guide/owasp-top10.png"]{background:#fff}
