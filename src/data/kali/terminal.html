@@ -1,0 +1,141 @@
+<p>Work through a small file management task before trying it in Kali. This browser simulation uses an invented account and files. Nothing you type runs on a real shell. Do not enter secrets. Refreshing the page clears your workspace and command history.</p>
+<div id="kt">
+ <div class="kt-task">
+  <div class="kt-row"><strong id="kt-count"></strong><label><input id="kt-guide" type="checkbox" checked> Beginner hints</label></div>
+  <progress aria-label="Practice tasks completed" value="0" max="8"></progress>
+  <p id="kt-goal" role="status"></p><button type="button" id="kt-hint"></button>
+ </div>
+ <div class="kt-window">
+  <div class="kt-row kt-title"><strong>student@kali</strong><span>SIMULATION · OFFLINE</span></div>
+  <div id="kt-log" role="log" aria-label="Terminal output" tabindex="0"></div>
+  <div id="kt-path"></div>
+  <form autocomplete="off"><span aria-hidden="true">$</span><input aria-label="Training command" maxlength="180" autocapitalize="off" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Type help"/><button>Run</button></form>
+ </div>
+ <div class="kt-row kt-actions"><button id="kt-prev" type="button">↑ Previous</button><button id="kt-next" type="button">↓ Next</button><button id="kt-tab" type="button">Complete</button><button id="kt-clear" type="button">Clear screen</button><button id="kt-reset" type="button">Reset lab</button></div>
+</div>
+<h2>Read the prompt</h2>
+<p><code>student</code> is the simulated username and <code>kali</code> is the hostname. The tilde represents <code>/home/student</code>. The dollar sign is a prompt, not part of your command. Press Enter to run one command, or use the Run button.</p>
+<p>Use the arrow keys to revisit commands. Tab completes a partial command or path at the end of the input. Press Tab again to move to the next control. An empty input lets you move on immediately. Shift+Tab always moves back. The hint button fills in an example without running it.</p>
+<h2>Try a second route</h2>
+<p>After the guided tasks, use <code>cd ~</code> and try <code>cat Documents/notes.txt</code>. Compare this with changing into Documents first. The same file can be reached by more than one path.</p>
+<details><summary>How is this different from a real terminal?</summary><p>Type <code>help</code> for the supported subset. Use simple names without spaces. No pipes, redirects, shell scripts, network calls or administrator mode. File changes are limited to the simulated home directory. Copies cannot overwrite existing files. Clear screen keeps files; Reset lab starts the exercise over. Use Mark chapter complete to save course progress separately.</p></details>
+<p>Revisit the <a href="../filesystem/">filesystem explorer</a> or <a href="../linux-commands/">command reference</a> for the real Linux versions.</p>
+<style>
+#kt{--kt-accent:#75efdb;line-height:1.55;margin:22px 0}
+#kt .kt-task,#kt .kt-window{border:1px solid #344c61;border-radius:14px;padding:16px;background:#101e2d;margin-bottom:12px}
+#kt .kt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#kt label{margin:0}#kt progress{width:100%;height:8px}#kt p{margin:10px 0}
+#kt .kt-window{background:#070f19;font:15px/1.6 monospace;color:#e6eef8}
+#kt .kt-title{color:var(--kt-accent);border-bottom:1px solid #30435c;padding-bottom:10px}#kt .kt-title span{font-size:11px;letter-spacing:.08em}
+#kt-log{height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 0}
+#kt .prompt,#kt-path{color:#80bfff}#kt .error{color:#ffb89b}#kt .success{color:var(--kt-accent)}
+#kt form{display:flex;align-items:center;gap:6px}#kt form input{flex:1;min-width:0;font:16px monospace;color:white;background:#101e2d;border:1px solid #395575;padding:10px;border-radius:6px}
+#kt .kt-actions{justify-content:flex-start}#kt .kt-actions button,#kt-hint{background:#172d40;color:#b7f7ee;border:1px solid #385569}#kt-hint{font-family:monospace;max-width:100%;white-space:normal}#kt [hidden]{display:none}
+</style>
+<script>
+(()=>{
+ const root=document.getElementById('kt'),get=id=>document.getElementById('kt-'+id);
+ const input=root.querySelector('form input'),log=get('log'),home='/home/student',docs=home+'/Documents';
+ const tasks=[
+  ['Print the full path of your current folder.','pwd'],
+  ['List the entries in your home folder.','ls'],
+  ['Enter Documents.','cd Documents'],
+  ['Read notes.txt.','cat notes.txt'],
+  ['Find lines containing blue in notes.txt.','grep blue notes.txt'],
+  ['Create a folder named practice in Documents.','mkdir practice'],
+  ['Copy notes.txt to practice/copy.txt.','cp notes.txt practice/copy.txt'],
+  ['Read the copy to confirm its contents.','cat practice/copy.txt']
+ ];
+ const usage={pwd:'pwd',whoami:'whoami',ls:'ls [-a] [path]',cd:'cd [path]',cat:'cat file',grep:'grep word file',mkdir:'mkdir directory',touch:'touch file',cp:'cp source destination',echo:'echo text',history:'history',clear:'clear',help:'help'};
+ const names=Object.keys(usage),files=new Map(),history=[];
+ let cwd,index,step,draft;
+ function print(text,kind=''){
+  const line=document.createElement('div');line.textContent=text;line.className=kind;log.append(line);
+  if(log.childElementCount>200)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;
+ }
+ function render(){
+  get('path').textContent='student@kali: '+(cwd===home||cwd.startsWith(home+'/')?'~'+cwd.slice(home.length):cwd);
+  get('count').textContent=`${step} / ${tasks.length} completed`;
+  root.querySelector('progress').value=step;
+  get('goal').textContent=tasks[step]?.[0]||'All eight tasks complete. Try another path or mark this chapter complete.';
+  get('hint').hidden=!get('guide').checked||!tasks[step];
+  get('hint').textContent=tasks[step]?'Insert: '+tasks[step][1]:'';
+ }
+ function reset(){
+  files.clear();cwd=home;step=index=0;history.length=0;draft=input.value='';log.replaceChildren();
+  for(const dir of ['/','/home',home,docs,home+'/Desktop',home+'/Downloads',home+'/Pictures','/etc'])files.set(dir,null);
+  files.set(docs+'/notes.txt','blue:1\nblue:1\nred:2');files.set(home+'/.welcome','Welcome to Kali practice.');files.set('/etc/hostname','kali');
+  print('Virtual workspace ready. Type help for commands.','success');render();
+ }
+ const parent=p=>p.slice(0,p.lastIndexOf('/'))||'/';
+ function path(raw){
+  const parts=[];
+  if(raw==='~'||raw.startsWith('~/'))raw=home+raw.slice(1);
+  for(const part of (raw.startsWith('/')?raw:cwd+'/'+raw).split('/')){
+   if(!part||part==='.')continue;
+   if(part==='..')parts.pop();else parts.push(part);
+  }
+  return '/'+parts.join('/');
+ }
+ function children(p){return [...files.keys()].filter(k=>k!=='/'&&parent(k)===p).sort()}
+ function directory(p){if(files.get(p)!==null)throw Error('Not a directory: '+p)}
+ function read(p){if(typeof files.get(p)!=='string')throw Error('No readable file: '+p);return files.get(p)}
+ function run(text){
+  const [cmd,...args]=text.split(/\s+/);if(!names.includes(cmd))throw Error('Unsupported command. Type help.');
+  const a=path(args[0]||'.'),b=path(args[1]||'.');let pass=false;
+  if(['help','pwd','history','clear','whoami'].includes(cmd)&&args.length)throw Error('Usage: '+usage[cmd]);
+  switch(cmd){
+   case 'help':print(Object.values(usage).join('\n'));break;
+   case 'clear':log.replaceChildren();break;
+   case 'history':print(history.map((s,i)=>`${i+1}  ${s}`).join('\n'));break;
+   case 'whoami':print('student');break;
+   case 'echo':print(args.join(' '));break;
+   case 'pwd':print(cwd);pass=step===0;break;
+   case 'cd':if(args.length>1)throw Error('Usage: '+usage.cd);directory(args.length?a:home);cwd=args.length?a:home;pass=step===2&&cwd===docs;break;
+   case 'ls':{
+    const all=args[0]==='-a';if(all)args.shift();if(args.length>1)throw Error('Usage: '+usage.ls);
+    const p=path(args[0]||'.');directory(p);const entries=children(p).map(k=>k.split('/').pop()+(files.get(k)===null?'/':''));
+    print((all?['.','..',...entries]:entries.filter(k=>!k.startsWith('.'))).join('  '));pass=step===1&&p===home;break;
+   }
+   case 'cat':if(args.length!==1)throw Error('Usage: '+usage.cat);print(read(a));pass=(step===3&&a===docs+'/notes.txt')||(step===7&&a===docs+'/practice/copy.txt'&&read(a)===read(docs+'/notes.txt'));break;
+   case 'grep':if(args.length!==2)throw Error('Usage: '+usage.grep);print(read(b).split('\n').filter(v=>v.includes(args[0])).join('\n')||'(no matches)');pass=step===4&&args[0]==='blue'&&b===docs+'/notes.txt';break;
+   case 'mkdir':case 'touch':case 'cp':{
+    if(args.length!==(cmd==='cp'?2:1))throw Error('Usage: '+usage[cmd]);
+    const dest=cmd==='cp'?b:a;
+    if(!dest.startsWith(home+'/'))throw Error('Practice only inside your virtual home.');
+    directory(parent(dest));
+    const value=cmd==='mkdir'?null:cmd==='cp'?read(a):'';
+    const existing=files.has(dest);
+    if(existing&&files.get(dest)!==value)throw Error('Destination exists. Use another name or reset the lab.');
+    if(!existing&&files.size>=150)throw Error('Practice limit reached. Reset the lab.');
+    files.set(dest,value);if(existing)print('Already present; unchanged.');
+    pass=(step===5&&cmd==='mkdir'&&dest===docs+'/practice')||(step===6&&cmd==='cp'&&a===docs+'/notes.txt'&&dest===docs+'/practice/copy.txt');break;
+   }
+  }
+  if(pass){step++;print(`Task ${step} complete.`,'success')}
+ }
+ root.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const text=input.value.trim();if(!text)return;
+  print(get('path').textContent+' $ '+text,'prompt');history.push(text);if(history.length>100)history.shift();index=history.length;draft=input.value='';
+  try{run(text)}catch(error){print(error.message,'error')}render();input.focus();
+ };
+ function recall(delta){if(index===history.length)draft=input.value;index=Math.max(0,Math.min(index+delta,history.length));input.value=history[index]??draft;input.focus()}
+ function complete(){
+  const text=input.value,start=text.lastIndexOf(' ')+1,token=text.slice(start),slash=token.lastIndexOf('/')+1,prefix=token.slice(0,slash);
+  const options=start===0?names:children(path(prefix||'.')).map(k=>prefix+k.split('/').pop()+(files.get(k)===null?'/':''));
+  const matches=options.filter(s=>s.startsWith(token));
+  if(matches.length===1)input.value=text.slice(0,start)+matches[0]+(start===0?' ':'');
+  else print(matches.join('  ')||'No completion available.');input.focus();
+ }
+ let completed=false;
+ input.oninput=input.onblur=()=>{completed=false};
+ input.onkeydown=e=>{
+  if(e.key!=='Tab')completed=false;
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();recall(e.key==='ArrowUp'?-1:1)}
+  if(e.key==='Tab'&&!e.shiftKey&&!completed&&input.value&&input.selectionStart===input.value.length){e.preventDefault();complete();completed=true}
+ };
+ get('prev').onclick=()=>recall(-1);get('next').onclick=()=>recall(1);get('tab').onclick=complete;
+ get('hint').onclick=()=>{input.value=tasks[step][1];input.focus()};get('guide').onchange=render;
+ get('clear').onclick=()=>{log.replaceChildren();input.focus()};get('reset').onclick=()=>{reset();input.focus()};reset();
+})();
+</script>

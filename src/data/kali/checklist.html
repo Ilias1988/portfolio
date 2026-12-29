@@ -1,0 +1,8 @@
+﻿<fieldset id="vm-check"><legend>Installation checklist</legend>
+<label><input type="checkbox"> Host checked</label><label><input type="checkbox"> Archive verified</label><label><input type="checkbox"> Configuration opened with original disk</label><label><input type="checkbox"> Guest resources reviewed</label><label><input type="checkbox"> Network and sharing reviewed</label><label><input type="checkbox"> New password tested</label><label><input type="checkbox"> Guest verified</label><label><input type="checkbox"> Snapshot visible</label>
+<progress max="8" value="0" aria-label="Steps checked"></progress><p role="status"></p><button type="button">Clear checks</button></fieldset>
+<script>(()=>{
+ const box=document.getElementById('vm-check'),items=[...box.querySelectorAll('input')];
+ function update(){const n=items.filter(i=>i.checked).length;box.querySelector('progress').value=n;box.querySelector('p').textContent=`${n}/8 checked this visit. Mark the chapter complete separately to save progress.`}
+ box.onchange=update;box.querySelector('button').onclick=()=>{items.forEach(i=>i.checked=false);update()};update();
+})();</script>

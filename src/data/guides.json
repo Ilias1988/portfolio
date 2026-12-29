@@ -1,5 +1,22 @@
 [
   {
+    "id": "kali-linux-tools-encyclopedia",
+    "title": "Kali Linux Learning Hub",
+    "summary": "Learn Kali Linux in 20 chapters with two installation routes, 15 hands-on labs, a 30-day study plan and printable reference sheets.",
+    "category": "Cybersecurity",
+    "tags": [
+      "Kali Linux",
+      "Linux Basics",
+      "Virtual Machines"
+    ],
+    "publishedAt": "2026-12-29T00:00:00Z",
+    "readingMinutes": 1,
+    "cover": "/images/guides/kali-linux-tools-encyclopedia/learning-hub.png",
+    "coverAlt": "Kali Linux Learning Hub with 20 chapters and 15 practical labs",
+    "html": "<p>Choose a lesson or browse the official Kali tools directory.</p>",
+    "draft": false
+  },
+  {
     "id": "burp-suite-complete-practical-guide",
     "title": "Burp Suite: A Complete Practical Guide to Web Security Testing",
     "summary": "A complete practical introduction to Burp Suite: configure HTTPS interception, analyze requests, test access controls, automate carefully and document reproducible findings.",

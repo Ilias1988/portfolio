@@ -1,0 +1,156 @@
+[
+  {
+    "slug": "greeting",
+    "title": "Ask for a name",
+    "topic": "Input, variables and quoting",
+    "minutes": 5,
+    "goal": "Prompt for a name without losing spaces or treating punctuation as formatting. At the prompt, type Alex Lee and press Enter.",
+    "points": [
+      "`IFS= read -r name` reads one line into `name`. An empty field separator preserves leading and trailing spaces. The `-r` option keeps backslashes literal.",
+      "The first `if` handles input that ends before a complete line arrives. The second uses `-z` to test for an empty string. Pressing Enter on an empty line is still a successful read.",
+      "The fixed `printf` format takes the name as a separate argument. Double quotes around `\"$name\"` keep the full name in one argument."
+    ],
+    "expected": "After you type Alex Lee, the script prints `Welcome, Alex Lee!` and returns status 0.",
+    "exercise": "Try pressing Enter without a name. Then run the script again and press Ctrl+D at the empty prompt. What changes?",
+    "solution": "An empty line gives `Welcome, learner!`. Ctrl+D on an empty line signals the end of input. The first test prints `No input received.` and exits with status 1.",
+    "quiz": {
+      "question": "Which expression passes a two-word name as one expanded argument?",
+      "choices": [
+        "'$name'",
+        "\"$name\"",
+        "$name"
+      ],
+      "correct": 1,
+      "reason": "Double quotes expand the variable and preserve the spaces. Single quotes keep the dollar sign literal. An unquoted value can split into separate arguments."
+    }
+  },
+  {
+    "slug": "system-summary",
+    "title": "Build a system summary",
+    "topic": "Functions and command substitution",
+    "minutes": 6,
+    "goal": "Produce a short report you can compare between Kali installations. Use one function to keep all four rows aligned.",
+    "points": [
+      "`$(uname -s)` runs a command and captures its standard output, removing trailing newlines. The assignment stores the result in `kernel`. The next two calls collect the kernel release and machine architecture.",
+      "`show_field()` defines a function. Its body runs each time you call it. Inside the function, `$1` is the label and `$2` is the value supplied by that call. `local` limits those variables to the function and its calls.",
+      "`%-12s` left-aligns a string in a field at least twelve characters wide. `$BASH_VERSION` comes from Bash itself. A failed `uname` call stops the report before it prints incomplete values."
+    ],
+    "expected": "Look for four rows labeled Kernel, Release, Machine and Bash. On Kali the first value is normally `Linux`. Your release and architecture can differ from another student’s.",
+    "exercise": "Add a fifth call to show the current directory. Use the existing `PWD` variable and the label Folder. Run your syntax check again.",
+    "solution": "Add `show_field \"Folder\" \"$PWD\"` at the end. Compare the new row with `pwd` in the same terminal.",
+    "quiz": {
+      "question": "What does release=$(uname -r) store on success?",
+      "choices": [
+        "The release text printed by uname",
+        "The literal string uname -r",
+        "The exit status of uname"
+      ],
+      "correct": 0,
+      "reason": "Command substitution captures standard output. The exit status is available separately in $? immediately after the assignment."
+    }
+  },
+  {
+    "slug": "disk-report",
+    "title": "Check free space for a folder",
+    "topic": "Arguments, directory tests and exit codes",
+    "minutes": 6,
+    "goal": "Find out how much space is available on the filesystem that holds a folder before planning a download. This example starts with the current folder.",
+    "points": [
+      "At the top level, `$1` means the first argument after the script name. `${1:-.}` substitutes the current folder, `.`, if the argument is empty or missing.",
+      "`[[ -d \"$target\" ]]` succeeds when the path points to a directory. The leading `!` takes the error branch when that test fails. This script uses status 2 for invalid input.",
+      "`df -h` reports filesystem capacity in readable units. `--` ends the options so a path starting with a dash is treated as data. A failed report returns status 1."
+    ],
+    "expected": "Read the available-space and percentage-used columns, usually `Avail` and `Use%` in English. These describe the filesystem containing the folder. Use `du` for the size of the folder itself.",
+    "exercise": "Run `bash disk-report.sh /tmp` and then `bash disk-report.sh disk-report.sh`. After the second command, check `$?` immediately.",
+    "solution": "The first path is a directory. The second is the script file itself. Expect `Not a directory: disk-report.sh` and status 2. No disk report should follow the error.",
+    "quiz": {
+      "question": "Which test accepts a directory and rejects a regular file?",
+      "choices": [
+        "[[ -f \"$target\" ]]",
+        "[[ -z \"$target\" ]]",
+        "[[ -d \"$target\" ]]"
+      ],
+      "correct": 2,
+      "reason": "-d tests for a directory, -f checks for a regular file and -z checks for an empty string."
+    }
+  },
+  {
+    "slug": "organize",
+    "title": "Sort a set of practice files",
+    "topic": "Arrays, loops and case patterns",
+    "minutes": 8,
+    "goal": "Sort two text files and a log into separate folders. Predict how many times the loop will run before you start.",
+    "effect": "Creates a new private folder under /tmp, two subfolders and three small files. The loop moves only the files it just created. Keep the sample names unchanged on the first run.",
+    "points": [
+      "`mktemp -d` replaces the X characters with a unique suffix. The script prints the folder path, then changes into it. If creation or navigation fails, `|| exit 1` stops the script before any files are written.",
+      "`files=(...)` builds an indexed array. The first element is `${files[0]}`. The quoted expansion `\"${files[@]}\"` gives the loop one element per iteration, including names with spaces.",
+      "`>` writes a new file here and can overwrite an existing file in other contexts. `case` compares the name against patterns. `*.txt` matches a text filename, `;;` ends that branch and `continue` skips an unknown extension.",
+      "`mv` relocates the file into the selected folder. The trailing slash requires the destination to be a directory."
+    ],
+    "expected": "Inside the printed folder, `notes` contains `day one.txt` and `day two.txt`. The `logs` folder contains `practice.log`. Each move prints one line.",
+    "exercise": "Change only the last array element from `practice.log` to `practice.csv`. Run the revised copy and inspect the new folder in Thunar. Which step still happens?",
+    "solution": "The loop creates `practice.csv` before it checks the extension. The fallback branch skips the move, leaving that file at the top of the new folder. The earlier run stays unchanged.",
+    "quiz": {
+      "question": "How many loop iterations does the original array produce?",
+      "choices": [
+        "Five, one for each word",
+        "Three, one for each filename",
+        "One, because the expansion is quoted"
+      ],
+      "correct": 1,
+      "reason": "Within double quotes, ${files[@]} expands each element as a separate argument, even when it contains spaces."
+    }
+  },
+  {
+    "slug": "backup",
+    "title": "Restore and verify a practice backup",
+    "topic": "Archives, file checks and failure handling",
+    "minutes": 9,
+    "goal": "Check whether both files can be recovered. An archive name alone tells you very little about the contents.",
+    "effect": "Creates two synthetic text files, a compressed archive and two restored copies inside a fresh /tmp folder. The archive is for this exercise only. It shares the same filesystem as the originals.",
+    "points": [
+      "`mkdir` creates separate locations for the originals and the restored data. The two `printf` commands write known text into the new files.",
+      "With `tar`, `-c` creates an archive, `-z` uses gzip compression and `-f` identifies the archive filename. `-x` extracts files. `-C restored` puts the extracted directory under `restored`. Only extract the archive this script just created.",
+      "The loop checks `-f` for a regular file before comparing its contents. `cmp` compares bytes and normally prints nothing for identical files. A difference or a read error stops the script before the verification message."
+    ],
+    "expected": "Two confirmations appear, `Verified one.txt` and `Verified two.txt`. In the printed folder, compare `originals` with `restored/originals`.",
+    "exercise": "In a separate copy of the script, add `printf \"extra\\n\" >> restored/originals/two.txt` just after extraction. This appends one line to the new practice copy only. Predict the last verification message.",
+    "solution": "The first file passes. The second comparison reports a difference, the script exits with status 1 and `Verified two.txt` never appears. Run the unchanged download to make a fresh successful set.",
+    "quiz": {
+      "question": "Why does the script run cmp after the file test?",
+      "choices": [
+        "A regular file can still contain the wrong bytes",
+        "The file test compares timestamps",
+        "cmp creates the missing archive"
+      ],
+      "correct": 0,
+      "reason": "The file test checks type and existence. A byte comparison checks the restored content against the original."
+    }
+  },
+  {
+    "slug": "filter-log",
+    "title": "Filter a sample activity log",
+    "topic": "Patterns, here documents and status codes",
+    "minutes": 6,
+    "goal": "Print only warning lines and keep their original line numbers. All five sample lines are embedded in the script. It reads no system logs.",
+    "points": [
+      "The first `case` accepts four level names. An unsupported value stops the script with status 2. This keeps the search limited to the expected words.",
+      "`<<'LOG'` begins a quoted here document. Bash sends the following lines to `grep` as literal input until a line containing only `LOG`. Leave that closing marker at the start of its line.",
+      "`-n` prints line numbers. `^` anchors the match to the start of a line. The space after `$level` prevents `WARN` from matching a longer word such as `WARNING`.",
+      "`status=$?` saves the result immediately. For this use of `grep`, 0 means at least one match, 1 means no match and 2 means an error. The final `exit` preserves the saved value even if `printf` succeeds."
+    ],
+    "expected": "The default run prints `2:WARN retry scheduled` and `4:WARN slow response`. The prefix counts all input lines, including those that did not match.",
+    "exercise": "Try `bash filter-log.sh ERROR`, then repeat with `DEBUG` and `OTHER`. Check the status immediately after each run.",
+    "solution": "ERROR matches line 5 and returns 0. DEBUG is allowed but absent, so you see `No DEBUG entries.` and status 1. OTHER fails validation and returns 2 before grep starts.",
+    "quiz": {
+      "question": "Why save $? before printing a no-match message?",
+      "choices": [
+        "It contains the last matching line",
+        "It stores the selected log level",
+        "The next command replaces the previous status"
+      ],
+      "correct": 2,
+      "reason": "A successful printf normally returns 0. Saving the original status lets the calling shell distinguish a match from an empty result."
+    }
+  }
+]

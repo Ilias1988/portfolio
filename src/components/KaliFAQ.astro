@@ -1,0 +1,209 @@
+---
+import topics from '../data/kali/faq.json';
+import {base, chapters} from '../data/kali/course';
+import labs from '../data/kali/labs.json';
+
+const total = topics.reduce((sum,group) => sum + group.items.length,0);
+function studyLink(lesson: string) {
+  const [slug,anchor] = lesson.split('#');
+  const chapter = chapters.find(item => item.slug === slug);
+  if (!chapter) throw new Error('Missing FAQ lesson: ' + lesson);
+  const lab = labs.find(item => 'lab-' + item.id === anchor);
+  const title = lab ? 'Lab · ' + lab.title : 'Chapter ' + chapter.number + ' · ' + chapter.title;
+  return { href: base + slug + '/' + (anchor ? '#' + anchor : ''), title };
+}
+---
+<div class="guide-prose" id="kali-faq">
+  <section id="faq-search" aria-label="Find a solution" hidden>
+    <label for="faq-query">Search by symptom, error or command</label>
+    <div class="faq-input">
+      <input id="faq-query" type="search" autocomplete="off" spellcheck="false" placeholder="Try “black screen”"/>
+      <button type="button" class="faq-clear">Clear</button>
+    </div>
+    <div class="faq-topics" role="group" aria-label="Filter by topic">
+      <button type="button" aria-pressed="true" data-filter="all">All topics <span>{total}</span></button>
+      {topics.map(({category,items},i) =>
+        <button type="button" aria-pressed="false" data-filter={i}>{category} <span>{items.length}</span></button>
+      )}
+    </div>
+    <div class="faq-bar">
+      <span role="status" id="faq-count" aria-atomic="true">{total} questions</span>
+      <button type="button" id="faq-expand">Expand results</button>
+    </div>
+  </section>
+  <noscript>Open any question to read its answer. Enable JavaScript for search and filters.</noscript>
+  <div id="faq-empty" hidden>
+    <h2>No matching questions</h2>
+    <p>Try one part of the error, such as “lock” or “DNS”, or search across all topics.</p>
+    <button type="button" class="faq-clear">Show all questions</button>
+  </div>
+  {topics.map(({category,items}) =>
+    <section class="faq-section">
+      <div class="faq-bar">
+        <h2>{category}</h2><a href="#faq-search">Back to search ↑</a>
+      </div>
+      {items.map(item => {
+        const chapter = studyLink(item.lesson);
+        return (
+          <details id={'faq-'+item.id} data-keywords={item.keywords}>
+            <summary>{item.question}</summary>
+            <div class="faq-body">
+              <h3>Check first</h3>
+              <p>{item.inspect}</p>
+              {item.command && <pre><code>{item.command}</code></pre>}
+              <h3>Next step</h3>
+              <p>{item.action}</p>
+              <div class="faq-verify"><strong>Verify the result</strong><p>{item.verify}</p></div>
+              <div class="faq-links">
+                <a href={chapter.href}>{chapter.title}</a>
+                {item.references.map(ref => <a href={ref.url}>{ref.name} ↗</a>)}
+                <a class="faq-permalink" href={'#faq-'+item.id} aria-label={'Link to answer: '+item.question}>Link to this answer</a>
+              </div>
+            </div>
+          </details>
+        );
+      })}
+    </section>
+  )}
+</div>
+<style is:global>
+#kali-faq { --edge:#395363; --panel:#101e2b; line-height:1.6; margin-bottom:32px; }
+#kali-faq [hidden] { display:none; }
+#kali-faq :is(#faq-search,details,#faq-empty) { border-radius:12px; border:1px solid var(--edge); background:var(--panel); scroll-margin-top:28px; }
+#kali-faq :is(#faq-search,#faq-empty) { padding:18px; }
+#kali-faq label { font-weight:600; margin:0 0 7px; }
+#kali-faq .faq-input { display:flex; gap:9px; }
+#faq-query { min-width:0; flex:1; border:1px solid #61839b; background:#07151f; color:white; color-scheme:dark; border-radius:7px; padding:11px; font:1rem/1.35 var(--font-sans); }
+#faq-query::placeholder { color:#b0c5d6; }
+#kali-faq button { font:600 .88rem/1.4 var(--font-sans); min-height:42px; }
+#kali-faq button:disabled { opacity:.65; cursor:default; }
+#kali-faq .faq-topics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr)); gap:7px; margin:16px 0; }
+#kali-faq .faq-topics button, #kali-faq #faq-expand { background:#192f40; color:#e4eff7; border:1px solid #466478; }
+#kali-faq .faq-topics button { display:flex; gap:8px; align-items:center; justify-content:space-between; text-align:left; font-size:.83rem; padding:9px; }
+#kali-faq .faq-topics span { color:var(--teal); font-family:var(--font-mono); }
+#kali-faq .faq-topics [aria-pressed=true] { color:#0a232d; background:var(--teal); border-color:var(--teal); }
+#kali-faq [aria-pressed=true] span { color:inherit; }
+#kali-faq .faq-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+#faq-count { font:500 .9rem var(--font-mono); }
+#kali-faq .faq-section > .faq-bar { margin:30px 0 12px; }
+#kali-faq .faq-bar a { font-size:.83rem; padding:6px 0; }
+#kali-faq h2 { font-size:clamp(1.22rem,2.1vw,1.52rem); margin:0; border:0; padding:0; }
+#kali-faq details { margin:10px 0; }
+#kali-faq details[open], #kali-faq details:hover, #kali-faq button:enabled:hover { border-color:var(--teal); }
+#kali-faq summary { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:15px 17px; font-weight:600; list-style:none; line-height:1.45; }
+#kali-faq summary::-webkit-details-marker { display:none; }
+#kali-faq summary::after { content:'+'; color:var(--teal); font:1.28rem var(--font-mono); }
+#kali-faq details[open] summary::after { content:'−'; }
+#kali-faq .faq-body { padding:0 17px 16px; border-top:1px solid var(--edge); }
+#kali-faq h3 { margin:16px 0 6px; font-size:1rem; color:#b2d8fa; }
+#kali-faq p { margin:0; }
+#kali-faq pre { margin:14px 0 22px; background:#07151f; white-space:pre-wrap; overflow-wrap:anywhere; padding:13px; }
+#kali-faq pre code { color:#c3f4ea; }
+#kali-faq .faq-verify { margin:16px 0; border-left:3px solid var(--teal); padding:12px 15px; background:#17343b; }
+#kali-faq .faq-verify strong { color:var(--teal); }
+#kali-faq .faq-links { display:flex; flex-wrap:wrap; gap:6px 15px; font-size:.86rem; }
+#kali-faq .faq-links a { padding:3px 0; }
+#kali-faq .faq-links .faq-permalink { color:#c1d8ed; }
+#kali-faq #faq-empty { text-align:center; margin-top:18px; }
+#kali-faq #faq-empty p { margin:10px 0 16px; }
+@media(max-width:520px) {
+  #kali-faq :is(#faq-search,#faq-empty) { padding:12px; }
+  #kali-faq .faq-topics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #kali-faq .faq-topics button { gap:4px; padding:7px; }
+  #kali-faq summary { padding:13px 12px; }
+  #kali-faq .faq-body { padding:0 12px 12px; }
+  #kali-faq .faq-input { flex-wrap:wrap; }
+  #kali-faq .faq-input input { flex-basis:165px; }
+}
+</style>
+<script>
+function setupFAQ(root: HTMLElement) {
+  const panel = root.querySelector<HTMLElement>('#faq-search')!;
+  const input = root.querySelector<HTMLInputElement>('#faq-query')!;
+  const count = root.querySelector('#faq-count')!;
+  const empty = root.querySelector<HTMLElement>('#faq-empty')!;
+  const expand = root.querySelector<HTMLButtonElement>('#faq-expand')!;
+  const filters = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const normalize = (value:string) => value.toLowerCase().normalize('NFD')
+    .replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const groups = Array.from(root.querySelectorAll<HTMLElement>('.faq-section'), (section,i) => {
+    const topic = section.querySelector('h2')!.textContent;
+    const entries = Array.from(section.querySelectorAll('details'), row => {
+      const body = Array.from(row.querySelectorAll('summary, p, code'), node => node.textContent).join(' ');
+      return {row, text:normalize([topic, row.dataset.keywords, body].join(' '))};
+    });
+    return {section,entries,filter:filters[i+1]};
+  });
+  const all = groups.flatMap(group => group.entries);
+  let topic = 'all';
+  let visible: HTMLDetailsElement[] = [];
+
+  function updateExpand() {
+    expand.disabled = visible.length === 0;
+    expand.textContent = visible.length && visible.every(row => row.open) ? 'Collapse results' : 'Expand results';
+  }
+  function search() {
+    const words = normalize(input.value).split(' ').filter(Boolean);
+    let matches = 0;
+    visible = [];
+    for (const group of groups) {
+      const selected = topic === 'all' || topic === group.filter.dataset.filter;
+      let hits = 0;
+      for (const {row,text} of group.entries) {
+        const match = words.every(word => text.includes(word));
+        if (match) hits++;
+        row.hidden = !selected || !match;
+        if (!row.hidden) visible.push(row);
+      }
+      group.section.hidden = !selected || !hits;
+      group.filter.querySelector('span')!.textContent = String(hits);
+      matches += hits;
+    }
+    filters[0].querySelector('span')!.textContent = String(matches);
+    filters.forEach(button => button.setAttribute('aria-pressed',String(topic === button.dataset.filter)));
+    count.textContent = visible.length + ' of ' + all.length + ' questions';
+    empty.hidden = visible.length > 0;
+    updateExpand();
+  }
+  function clear() {
+    input.value = '';
+    topic = 'all';
+    search();
+  }
+  function followLink() {
+    const entry = all.find(({row}) => '#' + row.id === location.hash);
+    if (!entry) return;
+    if (entry.row.hidden) clear();
+    entry.row.open = true;
+    entry.row.querySelector('summary')!.focus({preventScroll:true});
+    entry.row.scrollIntoView({block:'start'});
+  }
+  function removeOldLink() {
+    if (all.some(({row}) => '#' + row.id === location.hash)) {
+      history.replaceState(history.state,'',location.pathname + location.search);
+    }
+  }
+  for (const {row} of all) row.ontoggle = updateExpand;
+  for (const filter of filters) filter.onclick = () => {
+    topic = filter.dataset.filter!;
+    removeOldLink();
+    search();
+  };
+  root.querySelectorAll<HTMLButtonElement>('.faq-clear').forEach(button => {
+    button.onclick = () => { removeOldLink(); clear(); input.focus(); };
+  });
+  input.oninput = () => { removeOldLink(); search(); };
+  expand.onclick = () => {
+    const open = visible.some(row => !row.open);
+    visible.forEach(row => row.open = open);
+    updateExpand();
+  };
+  window.addEventListener('hashchange',followLink);
+  window.addEventListener('pageshow', event => { if (event.persisted) search(); });
+  panel.hidden = false;
+  search();
+  followLink();
+}
+const faq = document.getElementById('kali-faq');
+if (faq) setupFAQ(faq);
+</script>

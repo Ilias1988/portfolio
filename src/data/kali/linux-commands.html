@@ -1,0 +1,9 @@
+<h2>Start with three lines of data</h2>
+<p>Do not memorize the list. Start with a question: how many lines mention blue? Use the <a href="../filesystem/">filesystem lesson</a> to locate your home folder. Run the following in a Linux terminal. It creates a fresh practice folder and a text file, without administrator privileges.</p>
+<pre><code>work=$(mktemp -d) &amp;&amp; cd "$work" &amp;&amp; printf 'blue:1\nblue:1\nred:2\n' &gt; notes.txt</code></pre>
+<p>Stop if you see an error. Run <code>pwd</code> and check that you are in the temporary folder. Keep this terminal open. If you try the cd example, use <code>cd "$work"</code> in the same shell to return. Temporary files may be cleaned up automatically.</p>
+<pre><code>grep -n blue notes.txt</code></pre>
+<p>Expect two matches, prefixed with 1 and 2. The pattern is <code>blue</code>, the file is <code>notes.txt</code>, and the option <code>-n</code> asks for line numbers. Try searching the reference for “adjacent” to find a different way to summarize the data.</p>
+<details><summary>How to read the examples</summary><p>Start with the command name, then options and arguments. Quotes keep paths with spaces together. A less-than sign supplies input. A greater-than sign redirects output and can overwrite files. Here /dev/null discards output. Run file-changing examples only in the fresh practice folder and in the order shown. Examples that need a previously created file will fail if that step was skipped.</p></details>
+<p>Badges describe the specific example, not every possible use of a command. Read-only means no intended change to your files or configuration. Some utilities are optional. If one is missing, check <code>command -v</code> followed by its name. Never add sudo just to silence an error.</p>
+<p>Manuals: <a href="https://manpages.debian.org/trixie/coreutils/index.html">Coreutils manual pages for Debian 13</a> · <a href="https://manpages.debian.org/">Debian manual pages</a>.</p>

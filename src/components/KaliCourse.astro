@@ -1,0 +1,136 @@
+---
+import { chapters,base,assets } from '../data/kali/course';
+interface Props {current?:string}
+const {current}=Astro.props;
+const index=chapters.findIndex(c=>c.slug===current);
+const chapter=chapters[index];
+const prev=chapters.slice(0,index).reverse().find(c=>c.step!==chapter?.step);
+const installs=chapters.filter(c=>c.step==='vm');
+const next=chapters.slice(index+1).find(c=>c.step!==chapter?.step);
+const alternative=chapter?.step==='vm' ? chapters.find(c=>c.step==='vm' && c.slug!==current) : undefined;
+---
+<div class="kc" data-current={current||''} data-base={base}>
+  <div class="kc-progress">
+    <span role="status">Choose either installation route.</span>
+    <progress aria-label="Learning progress" value="0" max={new Set(chapters.map(c=>c.step).filter(Boolean)).size}></progress>
+    <a class="kc-start" href={base+'introduction/'}>Start learning →</a>
+    <a href={base+'tools/'}>Explore tools</a>
+    <button class="kc-reset" type="button">Reset progress</button>
+    <small>Saved in this browser. VirtualBox and VMware count as one step. The directory is optional.</small>
+  </div>
+  {!chapter ? [...new Set(chapters.map(c=>c.part))].map(part=><section>
+    <h2>{part}</h2><div class="kc-grid">{chapters.filter(c=>c.part===part).map(c=>
+      <a class="kc-card" href={base+c.slug+'/'} data-lesson={c.slug} data-step={c.step}>
+        {c.image && <img src={assets+c.image} loading="lazy" alt=""/>}
+        <small>{c.number} / {c.minutes ? `Beginner · ${c.minutes} min` : 'A–Z'}</small><h3>{c.title}</h3><p>{c.description}</p><b>Open →</b>
+      </a>)}</div></section>) :
+    <div class="kc-layout">
+      <details class="kc-menu" open><summary>Chapters</summary><nav aria-label="Kali chapters">
+        <a href={base}>← Learning hub</a>
+        {chapters.map(c=><a href={base+c.slug+'/'} data-lesson={c.slug} data-step={c.step} aria-current={current===c.slug?'page':undefined}>{c.number} · {c.title}</a>)}
+      </nav></details>
+      <div class="kc-body"><slot/>
+        {chapter.step && <button type="button" class="kc-done" aria-pressed="false">Mark chapter complete</button>}
+        <nav class="guide-article-footer" aria-label="Chapter navigation">
+          {prev?.step==='vm' ? <a data-previous-vm href={base+'editions/'}>← Installation choices</a> :
+            prev && <a href={base+prev.slug+'/'}>← Previous: {prev.title}</a>}
+          {alternative && <a href={base+alternative.slug+'/'}>Alternative: {alternative.title}</a>}
+          {next?.step==='vm' ? installs.map(c=><a href={base+c.slug+'/'}>Choose: {c.title} →</a>) :
+            next && <a href={base+next.slug+'/'}>{next.step?'Next':'Reference'}: {next.title} →</a>}
+          {next && !next.step && <a href={base+'practical-labs/'}>Next: Practical labs →</a>}
+          <a href={base}>Learning hub</a>
+        </nav>
+      </div>
+    </div>}
+  <dialog aria-label="Screenshot preview"><button type="button">Close</button><img alt=""/></dialog>
+</div>
+<style is:global>
+.kc{--teal:#72efda;margin:30px 0;color:var(--text-primary)}
+.kc a,.kc small{color:var(--teal)}.kc a:hover{text-decoration:underline}
+.kc-grid,.kc-layout{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+.kc-card,.kc-menu,.kc-progress,.kc fieldset{background:#101d28;border:1px solid #334757;border-radius:14px;padding:20px;min-width:0}
+.kc-card{display:flex;flex-direction:column;gap:14px}.kc-card h3,.kc-card p{color:#edf6ff;margin:0;line-height:1.55}.kc-card b{margin-top:auto}.kc-card img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#0e141b}
+.kc-card:hover,.kc [aria-current]{border-color:var(--teal);background:#193442}.kc h2{margin:32px 0 14px}
+.kc-layout{grid-template-columns:220px minmax(0,1fr);align-items:start}.kc-body{min-width:0}.kc-menu{position:sticky;top:90px;max-height:75vh;overflow:auto;padding:14px}.kc summary{cursor:pointer}.kc-menu a{display:block;padding:10px;border-radius:6px;font-size:.9rem}
+.kc-progress{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:22px}.kc-progress small{width:100%}.kc progress{accent-color:var(--teal);max-width:100%}
+.kc .finished:after{content:' ✓ Completed';color:var(--teal);font-size:.8rem}.kc button,.kc .kc-start{background:var(--teal);color:#10202d;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;font-weight:bold}.kc .kc-reset{background:transparent;color:#d6e2ea;border:1px solid #526372}
+.kc label{display:block;margin:10px 0}.kc :is(select,input[type=number]){display:block;width:100%;background:#142939;color:white;padding:9px;border:1px solid #50768a;border-radius:6px}.kc input{accent-color:var(--teal)}.kc fieldset{margin:24px 0}.kc [role=status]{color:#a8f9eb}.kc pre+.kc-copy{display:block;margin:-14px 0 22px}.kc dialog{background:#10202d;border:none;border-radius:10px;margin:auto;max-width:96vw}.kc dialog img{max-width:90vw;max-height:76vh;display:block}.kc dialog::backdrop{background:#000c}
+@media(max-width:800px){.kc-layout{display:block}.kc-menu{position:static;margin-bottom:18px}.kc fieldset{padding:12px}}
+.kc :focus-visible{outline:3px solid #ffcf69;outline-offset:3px;scroll-margin-block:100px}
+.kc .guide-prose pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.guide-article:has(.kc) .guide-summary a{text-decoration:underline;color:#72efda}
+@media(max-width:500px){
+ .kc-progress{padding:12px;gap:10px;font-size:.875rem}
+ .kc-progress progress{width:100%;height:10px}
+ .kc-progress small{font-size:.8rem}
+ .kc-progress :is(.kc-start,.kc-reset){padding:9px 10px}
+ .kc .guide-prose .wp-block-table table{width:100%;min-width:0;table-layout:fixed}
+ .kc .guide-prose .wp-block-table :is(td,th){min-width:0;overflow-wrap:anywhere;padding:8px 5px}
+}
+@media print{
+ body:has(.kc)>:is(header,footer,nav,.skip-link),.guide-article:has(.kc) :is(.guide-breadcrumbs,.guide-article-footer,.kc-progress,.kc-menu,.kc-done,.kc-copy,dialog,figure button){display:none!important}
+ body:has(.kc),body:has(.kc) main,.guide-article:has(.kc),.kc,.kc-layout,.kc-body{display:block!important;background:white!important;color:black!important;max-width:none!important;margin:0!important;padding:0!important;width:100%!important}
+ body:has(.kc)::before,body:has(.kc)::after{display:none!important}
+ .guide-article:has(.kc) :is(h1,.guide-eyebrow,.guide-summary,.guide-byline,.guide-byline *){color:black!important}
+ .guide-article:has(.kc) h1{font-size:23pt!important;line-height:1.15}
+ .guide-article:has(.kc) :is(.guide-summary,.guide-byline){font-size:11pt;margin:6pt 0}
+ .kc:not(:has(#kali-sheets,#kali-keys)) *{background:transparent!important;color:black!important;border-color:#aaa!important;box-shadow:none!important;text-shadow:none!important}
+ .kc :is(h2,h3,h4,summary,legend){break-after:avoid}
+ .kc :is(figure,tr,pre,.kc-card){break-inside:avoid}
+ .kc .guide-prose :is(pre,table,figure){overflow:visible;min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .kc .guide-prose img{max-height:135mm;object-fit:contain}
+ .kc .guide-prose :is(p,li,td,th),.kc-card p{font-size:10.5pt;line-height:1.45}
+ .kc .guide-prose pre{font-size:9pt}
+ .kc .guide-prose button,.kc :is(.kc-card b,.kc-card img){display:none!important}
+ .kc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8pt}
+ .kc-card{padding:9pt;gap:4pt}
+ .kc :is(#day-map,.day-move,.study-note,#ref-controls,#kali-controls,#kali-az,#faq-search,.bash-progress,.lab-plan){display:none!important}
+ .kc #kali-roadmap .study-day{display:block!important;break-inside:avoid;padding:8pt;margin:0 0 8pt;font-size:10pt;line-height:1.35}
+ .kc #kali-roadmap .study-day h2{font-size:14pt;margin:5pt 0}
+ .kc #kali-roadmap .study-day :is(ul,ol,p,li){margin-block:3pt}
+ .kc #directory .card-head button,.kc #kali-roadmap button{display:none!important}
+ .kc #kali-roadmap details::details-content,.kc .guide-prose details::details-content{content-visibility:visible}
+}
+</style>
+<script is:inline>
+(()=>{
+ const root=document.querySelector('.kc'),key='kali-course-v1',base=root.dataset.base;
+ const lessons=[...root.querySelectorAll('[data-lesson]')];
+ const steps=new Set(lessons.map(a=>a.dataset.step).filter(Boolean));
+ const done=root.querySelector('.kc-done'),menu=root.querySelector('.kc-menu');
+ if(menu){
+  const narrow=matchMedia('(max-width:800px)');
+  menu.open=!narrow.matches;
+  narrow.addEventListener('change',event=>{
+   if(event.matches && menu.contains(document.activeElement))menu.querySelector('summary').focus();
+   menu.open=!event.matches;
+  });
+ }
+ if(!menu && location.hash==='#directory')location.replace(base+'tools/#directory');
+ let saved=new Set();
+ function show(){
+  const complete=new Set();
+  for(const a of lessons){const yes=saved.has(a.dataset.lesson)&&!!a.dataset.step;a.classList.toggle('finished',yes);if(yes)complete.add(a.dataset.step)}
+  const next=lessons.find(a=>a.dataset.step&&!complete.has(a.dataset.step));
+  const back=root.querySelector('[data-previous-vm]');
+  if(back){
+   const routes=lessons.filter(a=>a.dataset.step==='vm' && saved.has(a.dataset.lesson));
+   const last=routes.length===1 ? routes[0] : null;
+   back.href=last?.href || base+'editions/';
+   back.textContent=last ? '← Previous: '+last.textContent.split(' · ').pop() : '← Installation choices';
+  }
+  const start=root.querySelector('.kc-start');start.href=next?next.href:base+'tools/';start.textContent=next?(complete.size?'Continue learning →':'Start learning →'):'Review tools →';
+  const bar=root.querySelector('progress');bar.max=steps.size;bar.value=complete.size;
+  root.querySelector('[role=status]').textContent=`${complete.size}/${steps.size} steps · ${Math.round(100*complete.size/steps.size)}%`;
+  if(done){const yes=saved.has(root.dataset.current);done.textContent=yes?'Completed · Undo':'Mark chapter complete';done.setAttribute('aria-pressed',String(yes))}
+ }
+ function read(){try{const data=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(data))saved=new Set(data)}catch{}show()}
+ function persist(){try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{root.querySelector('.kc-progress small').textContent='Storage unavailable. Progress lasts only on this page.'}show()}
+ if(done)done.onclick=()=>{const id=root.dataset.current;if(saved.has(id))saved.delete(id);else saved.add(id);persist()};
+ root.querySelector('.kc-reset').onclick=()=>{if(confirm('Clear course completion marks?')){saved.clear();persist()}};
+ addEventListener('pageshow',read);addEventListener('storage',e=>{if(e.key===key||e.key===null)read()});read();
+ for(const code of root.querySelectorAll('pre code')){const b=document.createElement('button');b.className='kc-copy';b.textContent='Copy command';code.parentElement.after(b);b.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);b.textContent='Copied'}catch{b.textContent='Select text to copy'}setTimeout(()=>b.textContent='Copy command',1600)}}
+ const dialog=root.querySelector('dialog');dialog.querySelector('button').onclick=()=>dialog.close();
+ for(const img of root.querySelectorAll('figure img')){const b=document.createElement('button');b.textContent='Enlarge screenshot';b.setAttribute('aria-label','Enlarge screenshot: '+img.alt);img.after(b);b.onclick=()=>{const large=dialog.querySelector('img');large.src=img.src;large.alt=img.alt;dialog.showModal()}}
+})();
+</script>

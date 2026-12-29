@@ -1,0 +1,254 @@
+---
+import {base, chapters} from '../data/kali/course';
+import labs from '../data/kali/labs.json';
+import {days, questions} from '../data/kali/roadmap.json';
+
+const number = (day: number) => String(day).padStart(2, '0');
+const target = (day: number) => '#day-' + number(day);
+const total = days.reduce((sum, item) => sum + item.minutes, 0);
+
+function lesson(ref: string) {
+  const [slug, anchor] = ref.split('#');
+  const chapter = chapters.find(item => item.slug === slug);
+  if (!chapter) throw new Error('Unpublished lesson in roadmap: ' + ref);
+  const href = base + slug + '/' + (anchor ? '#' + anchor : '');
+  if (slug === 'practical-labs' && anchor !== 'lab-plan') {
+    const index = labs.findIndex(lab => 'lab-' + lab.id === anchor);
+    if (index < 0) throw new Error('Unknown practice lab: ' + ref);
+    return {href, label:'Lab ' + number(index + 1), title:labs[index].title};
+  }
+  const sections: Record<string,string> = {
+    'vm-plan':slug === 'virtualbox' ? 'VirtualBox resource planner' : 'VMware resource planner', 'command-reference':'Command reference',
+    'pkg-lab':'Package simulator', 'apt-builder':'APT builder', 'net-info':'Interface explorer',
+    'osi':'OSI layers', 'packet-path':'Packet path', 'diagnosis':'Connectivity cases',
+    'subnet':'Subnet calculator', 'challenges':'Subnetting challenges', 'assessment':'Networking quiz',
+    'lab-plan':'Lab checklist',
+  };
+  return {href, label:'Ch. ' + chapter.number, title:sections[anchor] || chapter.title};
+}
+---
+<div id="kali-roadmap">
+  <section class="study-plan" aria-label="30-day progress" id="day-map">
+    <div class="study-row">
+      <strong id="day-count" role="status" aria-atomic="true">0 of {days.length} days complete · 0%</strong>
+      <span id="time-left">{Math.floor(total/60)} h {total%60} min planned</span>
+    </div>
+    <progress max={days.length} value="0" aria-label="Study days completed"></progress>
+    <nav aria-label="Select a study day" class="calendar">
+      {days.map(item =>
+        <a href={target(item.day)} title={item.title} aria-label={'Day ' + item.day + '. ' + item.title}>{number(item.day)}</a>
+      )}
+    </nav>
+    <div class="study-row plan-actions">
+      <a id="day-resume" href={target(1)}>Start day 01 →</a>
+      <button id="day-reset" type="button" disabled>Reset days</button>
+    </div>
+    <p id="day-storage">Checkmarks are saved in this browser. Days, lab checks and chapter completion are tracked separately.</p>
+  </section>
+  <noscript>Read the full plan below. Enable JavaScript for daily checkmarks and quiz scoring.</noscript>
+  {days.map(item =>
+    <section class="study-day" id={'day-'+number(item.day)} aria-labelledby={'title-'+item.day} data-minutes={item.minutes}>
+      <div class="study-row day-heading">
+        <span>Day {number(item.day)} · {item.topic}</span>
+        <span>{item.minutes} min</span>
+      </div>
+      <h2 tabindex="-1" id={'title-'+item.day}>{item.title}</h2>
+      <p class="day-goal">{item.goal}</p>
+      <h3>{[2,3].includes(item.day) ? 'Study links · choose one VM route' : 'Study links'}</h3>
+      <ul class="day-links">
+        {item.links.map(lesson).map(({href,label,title}) =>
+          <li><a href={href}><span>{label}</span>{title}</a></li>
+        )}
+      </ul>
+      <h3>Practice</h3>
+      <p>{item.exercise}</p>
+      {item.day===30 &&
+        <form id="day-assessment" autocomplete="off">
+          {questions.map(({prompt,options,answer,why},i) =>
+            <fieldset data-answer={answer}>
+              <legend>{i+1}. {prompt}</legend>
+              {options.map((option,n) => <label><input type="radio" name={'study-'+i} value={n} required/> {option}</label>)}
+              <p hidden><strong></strong> {why}</p>
+            </fieldset>
+          )}
+          <button type="submit">Check answers</button>
+          <button type="reset">Retry</button>
+          <p role="status" tabindex="-1"></p>
+        </form>
+      }
+      <details class="day-check">
+        <summary>Check your result</summary>
+        <p>{item.check}</p>
+      </details>
+      <label class="day-mark"><input type="checkbox" autocomplete="off"/> Day {number(item.day)} complete</label>
+      <nav class="study-row day-move" aria-label={'Day '+item.day+' navigation'}>
+        {item.day>1 ? <a href={target(item.day-1)}>← Day {number(item.day-1)}</a> : <a href="#day-map">All days ↑</a>}
+        {days.length > item.day ? <a href={target(item.day+1)}>Day {number(item.day+1)} →</a> : <a href="#day-map">All days ↑</a>}
+      </nav>
+    </section>
+  )}
+  <p class="study-note">After day 30, use “Mark chapter complete” below to save this chapter in your course progress.</p>
+</div>
+<style is:global>
+#kali-roadmap { --line:#365166; --dim:#bdd0e0; line-height:1.6; overflow-wrap:anywhere; }
+#kali-roadmap [hidden] { display:none; }
+#kali-roadmap :is(.study-plan,.study-day) { background:#101e2b; padding:20px; border:1px solid var(--line); border-radius:14px; scroll-margin-top:24px; }
+#kali-roadmap .study-row { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; align-items:center; }
+#kali-roadmap #time-left, #day-storage, #kali-roadmap .study-note { color:var(--dim); font-size:.88rem; }
+#kali-roadmap progress { display:block; width:100%; height:12px; margin:9px 0 16px; }
+#kali-roadmap .calendar { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:7px; }
+#kali-roadmap .calendar a { position:relative; font:500 .96rem/42px var(--font-mono); text-align:center; border-radius:7px; background:#0b1520; color:#d5e5f4; border:1px solid #43637a; }
+#kali-roadmap .calendar a.is-done { color:var(--teal); background:#173b40; border-color:#417d7d; }
+#kali-roadmap .calendar .is-done::after { content:'✓'; position:absolute; right:2px; top:1px; font:bold .7rem/1 var(--font-sans); }
+#kali-roadmap .calendar a[aria-current] { background:var(--teal); border-color:var(--teal); color:#09212b; font-weight:700; }
+#kali-roadmap .calendar a:hover, #kali-roadmap .day-links a:hover { border-color:var(--teal); text-decoration:none; }
+#kali-roadmap .plan-actions { margin:18px 0 12px; }
+#kali-roadmap button, #kali-roadmap #day-resume { display:inline-block; font:600 .9rem/1.5 var(--font-sans); border-radius:7px; padding:10px 14px; }
+#kali-roadmap #day-resume { background:var(--teal); color:#09212b; }
+#kali-roadmap :is(#day-reset,button[type=reset]) { color:#e0eef8; border:1px solid #526f87; background:transparent; }
+#kali-roadmap button:disabled { opacity:.65; cursor:default; }
+#kali-roadmap .study-day { background:#0d1924; margin-top:16px; }
+#kali-roadmap .day-heading { color:var(--teal); font:500 .86rem/1.6 var(--font-mono); }
+#kali-roadmap h2 { font-size:clamp(1.3rem,2.4vw,1.7rem); margin:10px 0 8px; line-height:1.3; }
+#kali-roadmap h3 { margin:20px 0 6px; font-size:1.02rem; }
+#kali-roadmap .day-goal { color:#c8ddeb; }
+#kali-roadmap .day-links { display:grid; gap:6px; padding:0; list-style:none; }
+#kali-roadmap .day-links a { display:grid; grid-template-columns:65px 1fr; align-items:baseline; gap:8px; padding:10px; font-size:.94rem; color:#e8f4ff; background:#172a3a; border:1px solid var(--line); border-radius:7px; }
+#kali-roadmap .day-links span { font:500 .86rem var(--font-mono); color:var(--teal); }
+#kali-roadmap .day-check { margin:15px 0 6px; padding:0 12px; background:#163339; border-radius:7px; }
+#kali-roadmap .day-check summary { color:var(--teal); font-weight:600; padding:10px 0; }
+#kali-roadmap .day-check p { padding-bottom:12px; }
+#kali-roadmap .day-mark { margin:4px 0; font-weight:600; padding:12px 0; cursor:pointer; }
+#kali-roadmap input { margin-right:5px; width:18px; height:18px; vertical-align:middle; }
+#kali-roadmap .day-move { border-top:1px solid var(--line); padding-top:10px; }
+#kali-roadmap .day-move a { padding:8px 0; font-weight:600; }
+#kali-roadmap .study-note { margin:18px 0; }
+#day-assessment legend { max-width:100%; font-weight:600; padding:0 5px; }
+#day-assessment label { padding:9px; margin:2px 0; border-radius:6px; cursor:pointer; }
+#day-assessment label:has(:checked) { background:#214254; }
+#day-assessment p { margin-top:12px; color:#b5eee9; scroll-margin-top:30px; }
+@media (max-width:620px), (min-width:801px) and (max-width:875px) {
+  #kali-roadmap .calendar { grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+  #kali-roadmap :is(.study-plan,.study-day) { padding:13px; }
+  #kali-roadmap .day-links a { grid-template-columns:56px 1fr; }
+  #kali-roadmap .day-links span { font-size:.8rem; }
+  #kali-roadmap button, #kali-roadmap #day-resume { padding:9px 10px; font-size:.85rem; }
+}
+</style>
+<script>
+function setupRoadmap(root: HTMLElement) {
+  const key = 'kali-roadmap-v1';
+  const panels = Array.from(root.querySelectorAll<HTMLElement>('.study-day'));
+  const tiles = root.querySelectorAll<HTMLAnchorElement>('.calendar a');
+  const labels = Array.from(tiles, tile => tile.getAttribute('aria-label')!);
+  const boxes = panels.map(panel => panel.querySelector<HTMLInputElement>('.day-mark input')!);
+  const count = root.querySelector('#day-count')!;
+  const remaining = root.querySelector('#time-left')!;
+  const progress = root.querySelector('progress')!;
+  const resume = root.querySelector<HTMLAnchorElement>('#day-resume')!;
+  const reset = root.querySelector<HTMLButtonElement>('#day-reset')!;
+  const notice = root.querySelector('#day-storage')!;
+  const original = notice.textContent;
+  const firstOpen = () => boxes.findIndex(box => !box.checked);
+
+  function refresh() {
+    const n = boxes.filter(box => box.checked).length;
+    progress.value = n;
+    count.textContent = n + ' of ' + panels.length + ' days complete · ' + Math.round(100*n/panels.length) + '%';
+    const minutes = panels.reduce((sum,panel,i) => sum + (boxes[i].checked ? 0 : Number(panel.dataset.minutes)),0);
+    remaining.textContent = minutes ? [Math.floor(minutes/60) + ' h', minutes%60 + ' min'].filter(s => !s.startsWith('0 ')).join(' ') + ' left' : 'Plan complete';
+    tiles.forEach((tile,i) => {
+      tile.classList.toggle('is-done',boxes[i].checked);
+      tile.setAttribute('aria-label', labels[i] + (boxes[i].checked ? '. Completed' : '. Incomplete'));
+    });
+    const next = firstOpen();
+    resume.href = next === -1 ? '#day-30' : tiles[next].hash;
+    resume.textContent = next === -1 ? 'Review assessment →' : (n ? 'Resume day ' : 'Start day ') + tiles[next].textContent + ' →';
+    reset.disabled = !n;
+  }
+  function warn() {
+    notice.textContent = 'Browser storage unavailable. Changes to day checks will last only on this page.';
+  }
+  function restore() {
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+      const saved = new Set(Array.isArray(raw) ? raw : []);
+      panels.forEach((panel,i) => boxes[i].checked = saved.has(panel.id));
+    } catch { warn(); }
+    refresh();
+  }
+  function save() {
+    refresh();
+    try {
+      const ids = panels.filter((_,i) => boxes[i].checked).map(panel => panel.id);
+      localStorage.setItem(key,JSON.stringify(ids));
+      notice.textContent = original;
+    } catch { warn(); }
+  }
+  function show(index: number, focus: boolean) {
+    panels.forEach((panel,i) => {
+      panel.hidden = i !== index;
+      if (i === index) tiles[i].setAttribute('aria-current','step');
+      else tiles[i].removeAttribute('aria-current');
+    });
+    if (focus) {
+      panels[index].querySelector('h2')!.focus({preventScroll:true});
+      panels[index].scrollIntoView({block:'start'});
+    }
+  }
+  function followHash() {
+    const index = panels.findIndex(panel => '#' + panel.id === location.hash);
+    if (index >= 0) show(index,true);
+    else if (!location.hash) show(Math.max(0, firstOpen()),false);
+  }
+  root.querySelectorAll<HTMLAnchorElement>('a[href^="#day-"]').forEach(link => {
+    if (link.hash === '#day-map') return;
+    link.onclick = event => {
+      if (link.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        event.preventDefault();
+        followHash();
+      }
+    };
+  });
+  boxes.forEach(box => box.onchange = save);
+  reset.onclick = () => {
+    if (!confirm('Clear all 30 day checks? Lab checks and chapter completion will stay unchanged.')) return;
+    boxes.forEach(box => box.checked = false);
+    save();
+    show(0,false);
+    history.replaceState(history.state,'','#day-map');
+    resume.focus();
+  };
+  window.addEventListener('hashchange',followHash);
+  window.addEventListener('storage',e => { if (!e.key || e.key === key) restore(); });
+  window.addEventListener('pageshow',e => { if (e.persisted) restore(); });
+  restore();
+  show(Math.max(0,firstOpen()),false);
+  followHash();
+
+  const quiz = root.querySelector<HTMLFormElement>('#day-assessment')!;
+  const score = quiz.querySelector<HTMLElement>('[role=status]')!;
+  const rows = quiz.querySelectorAll('fieldset');
+  function clearFeedback() {
+    rows.forEach(row => row.querySelector('p')!.hidden = true);
+    score.textContent = '';
+  }
+  quiz.onchange = clearFeedback;
+  quiz.onreset = () => { clearFeedback(); quiz.querySelector('input')!.focus(); };
+  quiz.onsubmit = event => {
+    event.preventDefault();
+    let correct = 0;
+    rows.forEach(row => {
+      const ok = row.querySelector<HTMLInputElement>('input:checked')?.value === row.dataset.answer;
+      if (ok) correct++;
+      row.querySelector('strong')!.textContent = ok ? 'Correct.' : 'Review.';
+      row.querySelector('p')!.hidden = false;
+    });
+    score.textContent = correct + '/' + rows.length + ' correct. ' + (correct === rows.length ?
+      'Finish the practical demonstration before checking this day.' : 'Read the explanations above and try again.');
+    score.focus();
+  };
+}
+const roadmap = document.getElementById('kali-roadmap');
+if (roadmap) setupRoadmap(roadmap);
+</script>

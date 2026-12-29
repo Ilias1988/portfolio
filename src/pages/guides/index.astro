@@ -28,8 +28,8 @@ const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UT
           <p class="guide-eyebrow">{entry.data.category}</p>
           <h3><a href={`/guides/${entry.id}/`}>{entry.data.title}</a></h3>
           <p>{entry.data.summary}</p>
-          <div class="guide-card-meta"><time datetime={entry.data.publishedAt.toISOString()}>{date.format(entry.data.publishedAt)}</time><span>{entry.data.readingMinutes} min read</span></div>
-          <a class="guide-link" href={`/guides/${entry.id}/`}>Read guide <span aria-hidden="true">→</span></a>
+          <div class="guide-card-meta"><time datetime={entry.data.publishedAt.toISOString()}>{date.format(entry.data.publishedAt)}</time><span>{entry.id === 'kali-linux-tools-encyclopedia' ? 'Learning hub' : `${entry.data.readingMinutes} min read`}</span></div>
+          <a class="guide-link" href={`/guides/${entry.id}/`}> {entry.id === 'kali-linux-tools-encyclopedia' ? 'Explore guide' : 'Read guide'} <span aria-hidden="true">→</span></a>
         </div>
       </article>)}
     </div>

@@ -1,0 +1,342 @@
+---
+import {base, chapters} from '../data/kali/course';
+import {sheets, setup} from '../data/kali/cheat-sheets';
+
+const rows = sheets.flatMap(sheet => sheet.entries);
+const essentials = rows.filter(entry => entry.core).length;
+const number = (index:number) => String(index + 1).padStart(2,'0');
+---
+<div class="guide-prose" id="kali-sheets">
+  <section id="sheet-controls" aria-label="Build your reference" hidden>
+    <div class="sheet-bar">
+      <label for="sheet-query">Search all {rows.length} entries</label>
+      <button id="sheet-clear" type="button">Clear filters</button>
+    </div>
+    <input id="sheet-query" type="search" autocomplete="off" spellcheck="false" placeholder="Try disk space, grep or Ctrl+L"/>
+    <fieldset>
+      <legend>Topics <span id="sheet-topics">· All {sheets.length}</span></legend>
+      <div class="sheet-options">
+        {sheets.map((sheet,i) =>
+          <label><input type="checkbox" value={sheet.id} autocomplete="off"/><span>{number(i)}</span>{sheet.title}</label>
+        )}
+      </div>
+    </fieldset>
+    <div class="sheet-bar sheet-toggles">
+      <label><input type="checkbox" id="sheet-all" autocomplete="off"/> Full collection</label>
+      <label><input type="checkbox" id="sheet-only" autocomplete="off"/> Favorites only (<span id="sheet-size">0</span>)</label>
+    </div>
+    <small id="sheet-storage">Favorites sync with the command and shortcut chapters in this browser.</small>
+    <div class="sheet-bar sheet-actions">
+      <span role="status" id="sheet-count" aria-atomic="true">{essentials} essentials</span>
+      <button type="button" id="sheet-print">Print / Save PDF</button>
+    </div>
+  </section>
+  <noscript>All essential sheets are available below. Enable JavaScript for filters, extra examples, favorites and copy buttons.</noscript>
+  <div id="sheet-empty" hidden><p></p><button type="button">Show all entries</button></div>
+  {sheets.map((sheet,i) => {
+    const lesson = chapters.find(c => c.slug === sheet.chapter);
+    if (!lesson) throw new Error('Missing lesson for ' + sheet.id);
+    return (
+      <section class="sheet" data-topic={sheet.id} id={'sheet-'+sheet.id} aria-labelledby={'title-'+sheet.id}>
+        <div class="sheet-intro">
+          <div class="sheet-bar sheet-index">
+            <span>Kali Linux · Sheet {number(i)} / {sheets.length}</span>
+            <a href={base+lesson.slug+'/'}>Chapter {lesson.number} ↗</a>
+          </div>
+          <h2 id={'title-'+sheet.id}>{sheet.title}</h2>
+          <p>{sheet.tip}</p>
+          {sheet.practice &&
+            <div class="sheet-setup">
+              <strong>Start in a fresh practice folder</strong>
+              <p>This creates a temporary folder and writes notes.txt. Stop on error. Use only this folder for the file examples.</p>
+              <div class="sheet-sample">
+                <code>{setup}</code>
+                <button class="sheet-copy" type="button" aria-label="Copy practice folder setup" hidden>Copy</button>
+              </div>
+            </div>}
+        </div>
+        <ul role="list">
+          {sheet.entries.map(entry =>
+            <li class:list={{'sheet-long':entry.text.length > 36}} data-kind={entry.kind} data-id={entry.id} data-core={String(entry.core)} hidden={!entry.core}>
+              <div class="sheet-entry">
+                <div class="sheet-primary">
+                  {entry.kind !== 'command' && <strong>{entry.label}</strong>}
+                  {entry.effect && <span class="sheet-effect">{entry.effect}</span>}
+                  {entry.kind === 'shortcut' ?
+                    <span class="sheet-combo">{entry.text.split('+').map((key,j) => <Fragment>{j > 0 && ' + '}<kbd>{key}</kbd></Fragment>)}</span>
+                    : entry.text && <code>{entry.text}</code>}
+                </div>
+                <p>{entry.note}{entry.link && <a class="sheet-faq" href={base+entry.link} aria-label={'Read the answer for '+entry.label}> FAQ ↗</a>}</p>
+              </div>
+              <div class="sheet-buttons">
+                {entry.text && entry.kind !== 'shortcut' && <button class="sheet-copy" type="button" aria-label={'Copy '+entry.label+' command'} hidden>Copy</button>}
+                <button class="sheet-save" type="button" aria-pressed="false" aria-label={'Favorite '+entry.label+(entry.kind==='shortcut'?' '+entry.note:'')} hidden><span aria-hidden="true">☆</span></button>
+              </div>
+            </li>
+          )}
+        </ul>
+        <div class="sheet-check"><strong>Quick check</strong><p>{sheet.check}</p></div>
+        <a class="sheet-back" href="#sheet-controls" hidden>Back to filters ↑</a>
+      </section>
+    );
+  })}
+  <span class="sheet-sr" id="sheet-message" role="status" aria-atomic="true"></span>
+</div>
+<style is:global>
+#kali-sheets { --edge:#395363; --panel:#101e2b; margin:23px 0; line-height:1.55; }
+#kali-sheets [hidden] { display:none!important; }
+#kali-sheets :is(section,.sheet-entry) { min-width:0; scroll-margin-top:94px; }
+#kali-sheets :is(a,button,input):focus-visible,#sheet-how summary:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+#kali-sheets :is(#sheet-controls,#sheet-empty),#sheet-how { border:1px solid #395363; border-radius:12px; padding:16px; background:#101e2b; }
+#sheet-how summary { color:var(--teal); font-weight:600; }
+#sheet-how p { margin:10px 0 0; }
+#kali-sheets .sheet-bar,#kali-sheets .sheet-buttons { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; }
+#kali-sheets p { margin:0; font-size:.94rem; }
+#kali-sheets label { display:flex; align-items:center; margin:0; font-size:.94rem; font-weight:600; cursor:pointer; padding:7px 0; }
+#kali-sheets #sheet-query { display:block; margin:8px 0; width:100%; min-width:0; padding:11px; color:#f2f8fc; border:1px solid #64869a; border-radius:7px; background:#07151f; color-scheme:dark; font:1rem/1.35 var(--font-sans); }
+#sheet-query::placeholder { color:#bcd2e2; }
+#kali-sheets fieldset { margin:14px 0 10px; padding:0; border:none; background:none; }
+#kali-sheets legend { padding:0; font-size:1rem; font-weight:600; margin-bottom:8px; }
+#sheet-topics { color:var(--teal); }
+#kali-sheets .sheet-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); gap:6px; }
+#kali-sheets .sheet-options label { position:relative; padding:8px 9px; font-size:.83rem; font-weight:500; line-height:1.3; color:#ecf5ff; background:#172b3b; border:1px solid #49667a; border-radius:7px; min-height:42px; }
+#kali-sheets .sheet-options span { flex-shrink:0; white-space:nowrap; color:var(--teal); font:600 .82rem var(--font-mono); margin-right:8px; }
+#kali-sheets .sheet-options label:has(:checked) { color:#10202d; border-color:var(--teal); background:var(--teal); font-weight:600; }
+#kali-sheets .sheet-options label:has(:checked) span { color:inherit; }
+#kali-sheets .sheet-options label:has(:focus-visible) { outline:3px solid #fff; outline-offset:2px; }
+#kali-sheets .sheet-options input,#kali-sheets .sheet-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#kali-sheets .sheet-toggles input { margin:0 7px 0 0; width:18px; height:18px; }
+#kali-sheets .sheet-actions { padding-top:13px; margin-top:12px; border-top:1px solid var(--edge); font-size:.94rem; font-weight:600; }
+#sheet-storage { color:#bed1df; font-size:.86rem; }
+#kali-sheets button { min-height:42px; padding:8px 12px; font:600 .89rem/1.3 var(--font-sans); }
+#kali-sheets button:not(#sheet-print) { color:#e4eff7; background:#192f40; border:1px solid #55748b; }
+#kali-sheets button:hover:not(:disabled),#kali-sheets .sheet-options label:hover { border-color:var(--teal); }
+#kali-sheets button:disabled { opacity:.55; cursor:default; }
+#kali-sheets .sheet-save { width:42px; padding:0; font-size:1.45rem; }
+#kali-sheets .sheet-save[aria-pressed=true] { border-color:#ffce85; background:#392e22; color:#ffce85; }
+#kali-sheets #sheet-empty { margin:16px 0; }
+#sheet-empty p { padding-bottom:12px; }
+#kali-sheets .sheet { margin:36px 0 18px; }
+#kali-sheets .sheet-index { border-top:1px solid #446273; padding-top:16px; color:var(--teal); font:600 .85rem/1.5 var(--font-mono); }
+#kali-sheets h2 { margin:6px 0 9px; padding:0; border:0; font-size:1.55rem; }
+#kali-sheets .sheet-setup,#kali-sheets .sheet-check { background:#102a31; border-left:3px solid var(--teal); margin:14px 0; padding:12px 15px; }
+#kali-sheets .sheet-setup { background:#2b241d; border-color:#ffd390; }
+#kali-sheets .sheet-setup strong { color:#ffd390; }
+#kali-sheets .sheet-sample { margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+#kali-sheets .sheet-sample code { flex:1 1 270px; }
+#kali-sheets ul { list-style:none; margin:15px 0; padding:0; background:var(--panel); border:1px solid var(--edge); border-radius:12px; container-type:inline-size; }
+#kali-sheets li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; padding:13px 15px; margin:0; }
+#kali-sheets li + li { border-top:1px solid var(--edge); }
+#kali-sheets .sheet-primary { display:flex; align-items:center; gap:4px 10px; flex-wrap:wrap; }
+#kali-sheets .sheet-entry p { margin:4px 0 0; font-size:.91rem; color:#c1d4e2; }
+#kali-sheets .sheet-entry strong { color:#edf5ff; font-size:.94rem; }
+#kali-sheets .sheet-effect { font-size:.81rem; font-weight:600; color:#ffce85; }
+#kali-sheets code { white-space:pre-wrap; overflow-wrap:anywhere; color:#9cf4e6; background:transparent; padding:0; font-size:.9rem; }
+#kali-sheets kbd { display:inline-block; padding:2px 6px; margin:2px 0; font:600 .81rem/1.35 var(--font-mono); border-radius:5px; border:1px solid #668495; border-bottom-width:3px; background:#203649; color:#f5fbff; }
+#kali-sheets .sheet-back { font-size:.93rem; display:inline-block; padding:5px 0; }
+@container (max-width:470px) {
+  #kali-sheets li { grid-template-columns:1fr; gap:7px; padding:12px; }
+  #kali-sheets .sheet-buttons { justify-content:flex-end; }
+}
+@media (max-width:500px) {
+  #kali-sheets .sheet-options { grid-template-columns:1fr 1fr; }
+  #kali-sheets .sheet-options label { padding:8px 6px; font-size:.8rem; overflow-wrap:anywhere; }
+  #kali-sheets .sheet-options span { margin-right:5px; }
+  #kali-sheets #sheet-controls { padding:11px; }
+}
+@media (max-width:365px) { #kali-sheets .sheet-options span { display:none; } }
+@media print {
+  body:has(#kali-sheets) :is(header,footer,nav,.skip-link,.guide-summary,.guide-eyebrow,.guide-article h1,.kc-progress,.kc-menu,.kc button,.kc-body > .guide-prose:not(#kali-sheets),#sheet-controls,.sheet-buttons,.sheet-back,.sheet-faq,noscript) { display:none!important; }
+  body:has(#kali-sheets),body:has(#kali-sheets) :is(main,.guide-article,.kc,.kc-layout,.kc-body,#kali-sheets) { margin:0; padding:0; max-width:none; width:auto; background:white!important; color:#152b34!important; display:block; }
+  #kali-sheets { font:10pt/1.35 Arial,sans-serif; }
+  #kali-sheets .sheet { margin:0; padding:0; }
+  #kali-sheets:not(.compact) .sheet:not([hidden]) ~ .sheet:not([hidden]) { break-before:page; }
+  #kali-sheets.compact .sheet { margin-bottom:15pt; }
+  #kali-sheets .sheet-intro { break-inside:avoid; break-after:avoid; }
+  #kali-sheets .sheet-index { color:#075d60; text-transform:uppercase; letter-spacing:1pt; font:700 9pt/1.3 Arial,sans-serif; border-top:3pt solid #147878; padding-top:7pt; }
+  #kali-sheets .sheet-index a { color:inherit; text-decoration:none; }
+  #kali-sheets h2 { font:700 21pt/1.15 Arial,sans-serif; color:#102c40; margin:9pt 0 5pt; }
+  #kali-sheets .sheet p,#kali-sheets .sheet-entry p { font:10pt/1.35 Arial,sans-serif; color:#203744; }
+  #kali-sheets .sheet ul { container-type:normal; background:none; border:none; margin:10pt 0; }
+  #kali-sheets .sheet li { display:block; break-inside:avoid; border-top:0.65pt solid #97aeb9; margin:0; padding:7pt 0; }
+  #kali-sheets .sheet-entry { display:grid; grid-template-columns:42% 1fr; gap:12pt; align-items:start; }
+  #kali-sheets .sheet-entry p { margin:0; }
+  #kali-sheets .sheet-primary { display:block; min-width:0; }
+  #kali-sheets .sheet-entry strong,#kali-sheets .sheet strong { color:#142f40; font:700 10pt/1.3 Arial,sans-serif; display:block; }
+  #kali-sheets .sheet code { font:600 10pt/1.35 'Courier New',monospace; color:#07585a; background:none; display:block; }
+  #kali-sheets .sheet-effect { display:block; font-size:8.5pt; color:#813b08; }
+  #kali-sheets .sheet kbd { font:700 8.5pt/1.1 'Courier New',monospace; color:#123946; border:0.55pt solid #56737c; border-radius:2pt; padding:1pt 3pt; background:none; }
+  #kali-sheets .sheet-combo { color:#1e414a; }
+  #kali-sheets .sheet-check,#kali-sheets .sheet-setup { padding:5pt 9pt; border-left:2.5pt solid #147878; margin:9pt 0; background:none; break-inside:avoid; }
+  #kali-sheets .sheet-setup { border-color:#9c4b0d; }
+  #kali-sheets .sheet-sample { display:block; margin-top:3pt; }
+  #kali-sheets .sheet-check { break-before:avoid; }
+  #kali-sheets .sheet .sheet-long .sheet-entry { display:block; }
+  #kali-sheets .sheet .sheet-long p { margin-top:3pt; }
+  #kali-sheets:not(.compact) .sheet:not([data-topic=shortcuts]) .sheet-entry p { font-size:11pt; }
+  #kali-sheets:not(.compact) .sheet:not([data-topic=shortcuts]) li { padding:9pt 0; }
+  #kali-sheets .sheet[data-topic=shortcuts] li { padding:4pt 0; }
+  #kali-sheets .sheet[data-topic=shortcuts] .sheet-entry { align-items:center; }
+  #kali-sheets .sheet[data-topic=shortcuts] strong { font-size:9pt; }
+  #kali-sheets.compact h2 { font-size:16pt; }
+  #kali-sheets.compact li { padding:5pt 0; }
+  #kali-sheets.filtered .sheet-check { display:none; }
+}
+</style>
+<script>
+  function setupSheets(root: HTMLElement) {
+    const query = root.querySelector<HTMLInputElement>('#sheet-query')!;
+    const extra = root.querySelector<HTMLInputElement>('#sheet-all')!;
+    const only = root.querySelector<HTMLInputElement>('#sheet-only')!;
+    const print = root.querySelector<HTMLButtonElement>('#sheet-print')!;
+    const empty = root.querySelector<HTMLElement>('#sheet-empty')!;
+    const topics = [...root.querySelectorAll<HTMLInputElement>('.sheet-options input')];
+    const stores = {
+      command: 'kali-commands-v1',
+      shortcut: 'kali-shortcuts-v1',
+      card: 'kali-sheets-v1',
+    };
+    type Kind = keyof typeof stores;
+    const saved = { command:new Set<string>(), shortcut:new Set<string>(), card:new Set<string>() };
+    const normalize = (text:string) => text.toLowerCase().trim().replace(/\s*\+\s*/g,'+').replace(/\s+/g,' ');
+    const keywords: Record<string,string> = {
+      df:'disk space storage capacity', du:'disk space folder size storage', inodes:'disk space full',
+      'no-address':'ip address network adapter', 'default-route':'gateway', dns:'dns resolution',
+      'apt-lock':'package manager locked', 'terminal-interrupt':'stop cancel',
+    };
+    const groups = [...root.querySelectorAll<HTMLElement>('.sheet')].map(section => {
+      const title = section.querySelector('h2')!.textContent;
+      const rows = [...section.querySelectorAll('li')].map(row => {
+        const {id,kind,core} = row.dataset;
+        const entry = row.querySelector<HTMLElement>('.sheet-entry')!;
+        const text = normalize([title,id,keywords[id!], ...[...entry.querySelectorAll('strong,code,.sheet-combo,p,.sheet-effect')].map(el => el.textContent)].join(' '));
+        return {id:id!,kind:kind as Kind,core:core==='true',row,text,star:row.querySelector<HTMLButtonElement>('.sheet-save')!};
+      });
+      return {section,rows};
+    });
+    const entries = groups.flatMap(group => group.rows);
+    const kinds = Object.keys(stores) as Kind[];
+    const blocked = new Set<Kind>();
+    const fail = (kind:Kind) => {
+      blocked.add(kind);
+      root.querySelector('#sheet-storage')!.textContent = 'Some browser storage is unavailable. Affected favorites last only on this page.';
+    };
+    function read(kind:Kind) {
+      if (blocked.has(kind)) return;
+      try {
+        const data = JSON.parse(localStorage.getItem(stores[kind]) || (kind==='command' ? '{}' : '[]'));
+        const ids = kind==='command' ? data.saved ?? [] : data;
+        if (!Array.isArray(ids)) throw new Error('Invalid favorite list');
+        saved[kind] = new Set(ids);
+        return data;
+      } catch { fail(kind); }
+    }
+
+    let full = false;
+    function filter() {
+      const term = normalize(query.value);
+      const chosen = topics.filter(box => box.checked).map(box => box.value);
+      const filtered = !!term || only.checked;
+      extra.checked = full || filtered;
+      extra.disabled = filtered;
+      root.classList.toggle('compact',extra.checked);
+      root.classList.toggle('filtered',filtered);
+      const words = term.split(' ');
+      let count = 0, visible = 0, favorites = 0;
+      for (const {section,rows} of groups) {
+        const before = count;
+        const included = !chosen.length || chosen.includes(section.dataset.topic!);
+        for (const {row,id,kind,star,text,core} of rows) {
+          const picked = saved[kind].has(id);
+          if (picked) favorites++;
+          if (star.getAttribute('aria-pressed') !== String(picked)) {
+            star.setAttribute('aria-pressed',String(picked));
+            star.querySelector('span')!.textContent = picked ? '★' : '☆';
+          }
+          star.title = picked ? 'Remove from favorites' : 'Add to favorites';
+          row.hidden = !included || (!extra.checked && !core) || (only.checked && !picked)
+            || !words.every(word => text.includes(word));
+          if (!row.hidden) count++;
+        }
+        section.hidden = count===before;
+        if (!section.hidden) visible++;
+      }
+      root.querySelector('#sheet-size')!.textContent = String(favorites);
+      root.querySelector('#sheet-topics')!.textContent = chosen.length ? '· '+chosen.length+' selected' : '· All '+topics.length;
+      const countText = count + (count===1 ? ' entry' : ' entries');
+      root.querySelector('#sheet-count')!.textContent = (extra.checked ? '' : 'Essentials · ') + countText + ' · ' + visible + (visible===1 ? ' sheet' : ' sheets');
+      print.disabled = !count;
+      empty.hidden = !!count;
+      empty.querySelector('p')!.textContent = only.checked && !favorites
+        ? 'No favorites yet. Select the star beside an entry to save it.'
+        : 'No results for this combination. Try fewer words or clear the topic selection.';
+    }
+
+    function sync() {
+      for (const kind of kinds) read(kind);
+      filter();
+    }
+    for (const {id,kind,star,row} of entries) {
+      star.hidden = false;
+      star.addEventListener('click',() => {
+        // Preserve practice marks and edits made in another chapter.
+        const current = read(kind);
+        const collection = saved[kind];
+        if (collection.has(id)) collection.delete(id);
+        else collection.add(id);
+        if (!blocked.has(kind)) {
+          const ids = [...collection];
+          const data = kind === 'command' ? {...current,saved:ids} : ids;
+          try { localStorage.setItem(stores[kind],JSON.stringify(data)); } catch { fail(kind); }
+        }
+        filter();
+        if (row.hidden) (entries.find(entry => !entry.row.hidden)?.star ?? only).focus();
+      });
+    }
+    for (const button of root.querySelectorAll<HTMLButtonElement>('.sheet-copy')) {
+      const code = button.closest('li,.sheet-setup')!.querySelector('code')!;
+      const message = root.querySelector('#sheet-message')!;
+      let reset: number;
+      button.hidden = false;
+      button.addEventListener('click',async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent!);
+          button.textContent = 'Copied';
+          message.textContent = 'Command copied.';
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          const selection = window.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+          button.textContent = 'Selected';
+          message.textContent = 'Clipboard unavailable. Use the copy command on the selected text.';
+        }
+        clearTimeout(reset);
+        reset = window.setTimeout(() => { button.textContent = 'Copy'; message.textContent = ''; },2300);
+      });
+    }
+    function clear(showAll:boolean) {
+      query.value = '';
+      for (const box of topics) box.checked = false;
+      full = showAll;
+      only.checked = false;
+      filter();
+      query.focus();
+    }
+    root.querySelector('#sheet-clear')!.addEventListener('click',() => clear(false));
+    empty.querySelector('button')!.addEventListener('click',() => clear(true));
+    query.addEventListener('input',filter);
+    for (const box of [...topics,only]) box.addEventListener('change',filter);
+    extra.addEventListener('change',() => { full = extra.checked; filter(); });
+    print.addEventListener('click',() => window.print());
+    window.addEventListener('storage',event => {
+      if (!event.key || kinds.some(kind => stores[kind] === event.key)) sync();
+    });
+    window.addEventListener('pageshow',sync);
+    for (const el of root.querySelectorAll<HTMLElement>('#sheet-controls,.sheet-back')) el.hidden = false;
+    sync();
+  }
+  const sheetRoot = document.getElementById('kali-sheets');
+  if (sheetRoot) setupSheets(sheetRoot);
+</script>

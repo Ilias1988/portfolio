@@ -1,0 +1,239 @@
+---
+import groups from '../data/kali/shortcuts.json';
+const total = groups.reduce((count, group) => count + group.items.length, 0);
+---
+<div class="guide-prose" id="kali-keys">
+  <section id="key-controls" aria-label="Find a shortcut" hidden>
+    <label for="key-search">Search by keys, action or application</label>
+    <input id="key-search" type="search" autocomplete="off" spellcheck="false" placeholder="Try Ctrl+L or workspace"/>
+    <div class="key-selects">
+      <label>Category
+        <select id="key-category">
+          <option value="">All categories</option>
+          {groups.map(group => <option value={group.id}>{group.title} ({group.items.length})</option>)}
+        </select>
+      </label>
+      <label>Binding
+        <select id="key-mode">
+          <option value="">All bindings</option>
+          <option value="default">Default</option>
+          <option value="profile">Check settings</option>
+        </select>
+      </label>
+    </div>
+    <div class="key-bar">
+      <label class="key-only"><input type="checkbox" id="key-only"/> Favorites only (<span id="key-size">0</span>)</label>
+      <button type="button" class="key-clear">Clear filters</button>
+    </div>
+    <small id="key-storage">Favorites stay in this browser. Print includes only the shortcuts shown.</small>
+    <div class="key-bar key-actions">
+      <span role="status" aria-atomic="true" id="key-count">{total} shortcuts</span>
+      <button type="button" id="key-print">Print results</button>
+    </div>
+  </section>
+  <noscript>All shortcuts are listed below. Use your browser to print the full list. Enable JavaScript for filters and favorites.</noscript>
+  <p class="key-legend"><strong>Default</strong> means the documented behavior in the named app or editing mode. <strong>Check settings</strong> marks desktop assignments or a Host key that depend on your profile. Any binding can change if you customize it.</p>
+  <div id="key-empty" hidden><p></p><button type="button" class="key-clear">Show all shortcuts</button></div>
+  {groups.map(({id,title,tip,mode,sources,items}) =>
+    <section class="key-group" id={'keys-'+id} aria-labelledby={'keys-title-'+id} data-mode={mode}>
+      <div class="key-heading">
+        <div class="key-bar">
+          <h2 id={'keys-title-'+id}>{title}</h2>
+          <strong class="key-mode">{mode==='default' ? 'Default' : 'Check settings'}</strong>
+        </div>
+        <p>{tip}</p>
+      </div>
+      <ul role="list">
+        {items.map(({id,keys,action,note}) =>
+          <li data-id={id} data-keys={keys}>
+            <div class="key-combo" aria-label={keys.replaceAll('+',' plus ')} role="img">
+              {keys.split('+').map((key,i) => <Fragment>{i > 0 && <span>+</span>}<kbd>{key}</kbd></Fragment>)}
+            </div>
+            <div class="key-description"><strong>{action}</strong><p>{note}</p></div>
+            <button type="button" class="key-star" aria-label={'Favorite · '+action} aria-pressed="false" hidden><span aria-hidden="true">☆</span></button>
+          </li>
+        )}
+      </ul>
+      <div class="key-links">
+        {sources.map(source => <a href={source.url}>{source.title} ↗</a>)}
+        <a class="key-top" href="#key-controls" hidden>Back to search ↑</a>
+      </div>
+    </section>
+  )}
+</div>
+<style is:global>
+#shortcut-practice { margin:18px 0; padding:16px; border-left:3px solid var(--teal); background:#101e2b; }
+#shortcut-practice summary { font-weight:600; color:#e7f2ff; }
+#kali-keys { margin:20px 0 32px; line-height:1.55; }
+#kali-keys [hidden] { display:none!important; }
+#kali-keys :is(#key-controls,#key-empty,ul) { background:#101e2b; border:1px solid #395363; border-radius:12px; }
+#kali-keys :is(#key-controls,#key-empty) { padding:18px; scroll-margin-top:94px; }
+#kali-keys label { display:block; min-width:0; margin:0; font-size:.94rem; font-weight:600; }
+#kali-keys :is(select,input[type=search]) { box-sizing:border-box; display:block; width:100%; min-width:0; margin:6px 0 0; padding:10px; font:1rem/1.35 var(--font-sans); color:#f2f8fc; background:#07151f; color-scheme:dark; border:1px solid #61839b; border-radius:7px; }
+#key-search::placeholder { color:#abc3d5; }
+#kali-keys .key-selects { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:12px; margin:12px 0; }
+#kali-keys .key-bar,#kali-keys .key-links { display:flex; flex-wrap:wrap; gap:7px 12px; align-items:center; justify-content:space-between; }
+#kali-keys .key-only { padding:10px 0; cursor:pointer; }
+#kali-keys #key-only { width:18px; height:18px; margin:0 6px 2px 0; vertical-align:middle; accent-color:var(--teal); }
+#kali-keys small { display:block; color:#bbcede; font-size:.87rem; margin-top:7px; }
+#kali-keys button { font:600 .9rem/1.35 var(--font-sans); min-height:42px; }
+#kali-keys button:not(#key-print) { color:#e4eff7; background:#192f40; border:1px solid #55748b; }
+#kali-keys button:disabled { opacity:.55; cursor:default; }
+#kali-keys button:not(#key-print):hover { border-color:var(--teal); }
+#kali-keys :is(input,select,button,a):focus-visible,#shortcut-practice summary:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+#kali-keys .key-actions { border-top:1px solid #395363; margin-top:14px; padding-top:14px; color:var(--teal); font-weight:600; }
+#kali-keys p { font-size:.94rem; margin:0; }
+#kali-keys .key-legend { margin:16px 0; }
+#key-empty p { padding-bottom:12px; }
+#kali-keys .key-heading { margin:32px 0 12px; }
+#kali-keys h2 { font-size:1.43rem; margin:0; padding:0; border:0; }
+#kali-keys .key-heading p { margin-top:8px; }
+#kali-keys .key-mode { color:var(--teal); font-size:.82rem; }
+#kali-keys [data-mode=profile] .key-mode { color:#ffce85; }
+#kali-keys ul { margin:0; padding:0; list-style:none; container-type:inline-size; }
+#kali-keys li { display:grid; grid-template-columns:minmax(0,32%) minmax(0,1fr) 44px; align-items:center; gap:12px; padding:15px; margin:0; }
+#kali-keys li + li { border-top:1px solid #395363; }
+#kali-keys .key-combo { display:flex; gap:4px; align-items:center; flex-wrap:wrap; font-size:.81rem; color:#aec6d6; }
+#kali-keys kbd { display:inline-block; padding:4px 7px; font:600 .82rem/1.35 var(--font-mono); border-radius:6px; border:1px solid #668495; border-bottom-width:3px; background:#203649; color:#f5fbff; white-space:nowrap; }
+#kali-keys .key-description strong { font-size:1rem; color:#f5fbff; }
+#kali-keys .key-description p { color:#c1d4e2; margin-top:3px; font-size:.91rem; }
+#kali-keys .key-star { padding:0; font-size:1.55rem; width:44px; min-height:44px; }
+#kali-keys .key-star[aria-pressed=true] { border-color:#ffce85; background:#392e22; color:#ffce85; }
+#kali-keys .key-links { justify-content:flex-start; margin:9px 0; font-size:.82rem; }
+#kali-keys .key-top { margin-left:auto; }
+@container (max-width:570px) {
+  #kali-keys li { grid-template-columns:minmax(0,1fr) 44px; gap:7px; padding:12px; }
+  #kali-keys .key-description { grid-column:1 / -1; }
+  #kali-keys .key-star { grid-row:1; grid-column:2; }
+}
+@media (max-width:600px) {
+  #kali-keys .key-selects { grid-template-columns:minmax(0,1fr); }
+  #kali-keys :is(#key-controls,#key-empty) { padding:12px; }
+}
+
+@media print {
+  body:has(#kali-keys) :is(header,footer,nav,.skip-link,.guide-summary,.guide-eyebrow,.kc-progress,.kc-menu,.kc button,.kc-body > .guide-prose:not(#kali-keys),#key-controls,.key-links,noscript) { display:none!important; }
+  body:has(#kali-keys),body:has(#kali-keys) :is(main,.guide-article,.kc,.kc-layout,.kc-body,#kali-keys) { display:block; margin:0; padding:0; width:auto; max-width:none; background:white!important; color:black!important; }
+  body:has(#kali-keys) h1 { font-size:17pt; margin:0; color:black; }
+  #kali-keys :is(section,ul,li,kbd,.key-mode,.key-description strong,p,h2,.key-combo) { background:none!important; color:black!important; border-color:#999!important; font-size:9pt!important; line-height:1.22; }
+  #kali-keys .key-legend { margin:5pt 0; }
+  #kali-keys .key-heading { margin:9pt 0 3pt; break-after:avoid; break-inside:avoid; }
+  #kali-keys .key-heading p { margin:2pt 0; }
+  #kali-keys h2 { font-size:12pt!important; }
+  #kali-keys .key-group { break-inside:avoid; }
+  #kali-keys .key-description p { display:inline; }
+  #kali-keys .key-description strong::after { content:" · "; }
+  #kali-keys .key-group ul { border-radius:0; border:none; container-type:normal; }
+  #kali-keys li { display:grid; grid-template-columns:27% auto; padding:1.4pt 0; gap:7pt; break-inside:avoid; }
+  #kali-keys .key-description { grid-column:2; }
+  #kali-keys .key-combo { gap:2pt; }
+  #kali-keys .key-description p { margin:0; }
+  #kali-keys kbd { border:1px solid; padding:1pt 3pt; border-radius:3pt; font-size:8pt!important; }
+}
+</style>
+<script>
+  function setupShortcuts(root: HTMLElement) {
+    const storageKey = 'kali-shortcuts-v1';
+    const query = root.querySelector<HTMLInputElement>('#key-search')!;
+    const category = root.querySelector<HTMLSelectElement>('#key-category')!;
+    const mode = root.querySelector<HTMLSelectElement>('#key-mode')!;
+    const only = root.querySelector<HTMLInputElement>('#key-only')!;
+    const print = root.querySelector<HTMLButtonElement>('#key-print')!;
+    const empty = root.querySelector<HTMLElement>('#key-empty')!;
+    const normalize = (s:string) => s.toLowerCase().replace(/\bcontrol\b/g,'ctrl').replace(/\s*\+\s*/g,' ').trim();
+    const sections = [...root.querySelectorAll<HTMLElement>('.key-group')].map(section => ({
+      section,
+      entries: [...section.querySelectorAll('li')].map(row => {
+        const combo = normalize(row.dataset.keys!);
+        const description = row.querySelector('.key-description')!;
+        const name = section.id === 'keys-terminal' ? 'Terminal QTerminal Xfce Terminal' : section.querySelector('h2')!.textContent;
+        const text = normalize([name,description.querySelector('strong')!.textContent,
+          description.querySelector('p')!.textContent, combo].join(' '));
+        return { row, id:row.dataset.id!, combo, text, button:row.querySelector('button')! };
+      }),
+    }));
+    const rows = sections.flatMap(group => group.entries);
+    const keyWords = new Set(rows.flatMap(row => row.combo.split(' ')));
+    const saved = new Set<string>();
+    function warn() {
+      root.querySelector('#key-storage')!.textContent = 'Browser storage unavailable. Favorites last only on this page.';
+    }
+    function syncFavorites() {
+      try {
+        const previous: unknown = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (Array.isArray(previous)) {
+          saved.clear();
+          for (const {id} of rows) if (previous.includes(id)) saved.add(id);
+        }
+      } catch { warn(); }
+      for (const {id,button} of rows) showFavorite(id,button);
+      filter();
+    }
+    function showFavorite(id:string,button:HTMLButtonElement) {
+      button.setAttribute('aria-pressed',String(saved.has(id)));
+      button.querySelector('span')!.textContent = saved.has(id) ? '★' : '☆';
+      button.title = saved.has(id) ? 'Remove from favorites' : 'Add to favorites';
+    }
+    window.addEventListener('storage',event => {
+      if (!event.key || event.key === storageKey) syncFavorites();
+    });
+    window.addEventListener('pageshow',event => {
+      if (event.persisted) syncFavorites();
+    });
+
+    function filter() {
+      const terms = normalize(query.value).replace(/^(right ctrl|host key|left command)$/, 'virtualbox').split(/\s+/).filter(Boolean);
+      const chord = terms.length > 1 && terms.every(word => keyWords.has(word))
+        && terms.some(word => ['ctrl','alt','shift','super','host'].includes(word));
+      const exact = chord && rows.some(({combo}) => {
+        const keys = combo.split(' ');
+        return terms.length === keys.length && keys.every(key => terms.includes(key));
+      });
+      let count = 0;
+      for (const {section,entries} of sections) {
+        const inGroup = (!category.value || section.id === 'keys-' + category.value)
+          && (!mode.value || mode.value === section.dataset.mode);
+        const before = count;
+        for (const {row,id,combo,text} of entries) {
+          const keys = combo.split(' ');
+          const matches = chord ? (!exact || terms.length === keys.length) && terms.every(term => keys.includes(term))
+            : terms.every(term => text.includes(term));
+          row.hidden = !inGroup || !matches || (only.checked && !saved.has(id));
+          if (!row.hidden) count++;
+        }
+        section.hidden = count === before;
+      }
+      root.querySelector('#key-size')!.textContent = String(saved.size);
+      root.querySelector('#key-count')!.textContent = count + ' of ' + rows.length + ' shortcuts · ' + saved.size + ' favorites';
+      print.disabled = !count;
+      empty.hidden = !!count;
+      empty.querySelector('p')!.textContent = only.checked && !saved.size
+        ? 'No favorites yet. Select the star beside a shortcut to save it.'
+        : 'No shortcuts match. Try an action or a complete key combination.';
+    }
+    for (const {id,button,row} of rows) {
+      button.hidden = false;
+      button.addEventListener('click',() => {
+        if (saved.has(id)) saved.delete(id);
+        else saved.add(id);
+        try { localStorage.setItem(storageKey,JSON.stringify([...saved])); } catch { warn(); }
+        showFavorite(id,button);
+        filter();
+        if (row.hidden) (rows.find(entry => !entry.row.hidden)?.button ?? only).focus();
+      });
+    }
+    for (const clear of root.querySelectorAll('.key-clear')) clear.addEventListener('click',() => {
+      query.value = category.value = mode.value = '';
+      only.checked = false;
+      filter();
+      query.focus();
+    });
+    query.addEventListener('input',filter);
+    for (const el of [only,category,mode]) el.addEventListener('change',filter);
+    print.addEventListener('click',() => window.print());
+    for (const control of root.querySelectorAll<HTMLElement>('#key-controls,.key-top')) control.hidden = false;
+    syncFavorites();
+  }
+  const shortcutsRoot = document.getElementById('kali-keys');
+  if (shortcutsRoot) setupShortcuts(shortcutsRoot);
+</script>

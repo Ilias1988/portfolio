@@ -1,0 +1,323 @@
+[
+  {
+    "id": "kali",
+    "topic": "Kali Linux",
+    "lesson": "introduction",
+    "items": [
+      {
+        "title": "Kali Linux documentation",
+        "kind": "Directory",
+        "note": "Start with the installation and general use sections. Choose the guide that matches how you run Kali, such as a guest VM or WSL.",
+        "url": "https://www.kali.org/docs/"
+      },
+      {
+        "title": "Is Kali a good fit?",
+        "kind": "Guide",
+        "note": "Compare the intended audience with your Linux experience before choosing a first desktop or a dedicated study environment.",
+        "url": "https://www.kali.org/docs/introduction/should-i-use-kali-linux/"
+      },
+      {
+        "title": "Download and verify Kali images",
+        "kind": "Guide",
+        "note": "Match an image to its release and review the published verification procedure before opening a downloaded VM.",
+        "url": "https://www.kali.org/docs/introduction/download-official-kali-linux-images/"
+      },
+      {
+        "title": "Official Kali Tools Directory",
+        "kind": "Directory",
+        "note": "Look up a project by name to find the package page. A listing does not tell you whether it is installed in your guest.",
+        "url": "https://www.kali.org/tools/all-tools/"
+      }
+    ]
+  },
+  {
+    "id": "commands",
+    "topic": "Linux commands & Bash",
+    "lesson": "linux-commands#command-reference",
+    "items": [
+      {
+        "title": "GNU Coreutils command manuals",
+        "kind": "Manual",
+        "note": "Find the individual manuals for ls, cp, mv, wc and chmod in Debian’s coreutils package. Compare the documented options with the version in your terminal.",
+        "url": "https://manpages.debian.org/trixie/coreutils/index.html"
+      },
+      {
+        "title": "GNU Bash Reference Manual",
+        "kind": "Manual",
+        "note": "Start with Basic Shell Features, then Quoting. Use the Bash 5.3 manual to check how quotes change the treatment of spaces and variables.",
+        "url": "https://tiswww.case.edu/php/chet/bash/bashref.html"
+      },
+      {
+        "title": "Bash manual page · bash(1)",
+        "kind": "Manual",
+        "note": "Search the Debian manual for parameter expansion to explain the default name in the greeting script from Lab 14.",
+        "url": "https://manpages.debian.org/trixie/bash/bash.1.en.html"
+      },
+      {
+        "title": "Linux manual pages",
+        "kind": "Directory",
+        "note": "Browse the man7 collection by name or section. Section 1 covers user commands and section 5 covers file formats.",
+        "url": "https://man7.org/linux/man-pages/"
+      },
+      {
+        "title": "Using the manual reader · man(1)",
+        "kind": "Manual",
+        "note": "Learn how to select a section and look up a name when several pages share the same title.",
+        "url": "https://man7.org/linux/man-pages/man1/man.1.html"
+      }
+    ]
+  },
+  {
+    "id": "debian",
+    "topic": "Debian & packages",
+    "lesson": "package-management",
+    "items": [
+      {
+        "title": "Debian documentation",
+        "kind": "Directory",
+        "note": "Find official manuals, release notes and translations. Use Debian for background and check the Kali guide before changing repositories.",
+        "url": "https://www.debian.org/doc/"
+      },
+      {
+        "title": "Debian Reference",
+        "kind": "Guide",
+        "note": "Open chapter 1 for a guided Linux introduction or chapter 2 for package management. Compare the purpose of APT with that of dpkg.",
+        "url": "https://www.debian.org/doc/manuals/debian-reference/"
+      },
+      {
+        "title": "Debian manual pages",
+        "kind": "Directory",
+        "note": "Search by package or command and select a Debian suite. The installed version in Kali can differ from the one shown online.",
+        "url": "https://manpages.debian.org/"
+      },
+      {
+        "title": "Query installed packages · dpkg-query(1)",
+        "kind": "Manual",
+        "note": "Compare the status and show options when you need to confirm whether a package is installed or read its version.",
+        "url": "https://manpages.debian.org/trixie/dpkg/dpkg-query.1.en.html"
+      },
+      {
+        "title": "Kali network repositories",
+        "kind": "Guide",
+        "note": "Identify the branch and repository components that belong to your Kali installation. Check these before editing a source file.",
+        "url": "https://www.kali.org/docs/general-use/kali-apt-sources/"
+      },
+      {
+        "title": "Updating Kali",
+        "kind": "Guide",
+        "note": "Review the sequence for refreshing package information and upgrading a rolling installation. Read proposed changes before accepting them.",
+        "url": "https://www.kali.org/docs/general-use/updating-kali/"
+      },
+      {
+        "title": "Kali metapackages",
+        "kind": "Guide",
+        "note": "Find out why one package can bring in a group of dependencies and how desktop selections affect the installed software.",
+        "url": "https://www.kali.org/docs/general-use/metapackages/"
+      }
+    ]
+  },
+  {
+    "id": "virtual-machines",
+    "topic": "VirtualBox & VMware",
+    "lesson": "editions",
+    "items": [
+      {
+        "title": "Import the Kali VirtualBox image",
+        "kind": "Guide",
+        "note": "Use the screenshots to find the extracted .vbox machine definition and compare it with the disk files beside it.",
+        "url": "https://www.kali.org/docs/virtualization/import-premade-virtualbox/"
+      },
+      {
+        "title": "VirtualBox 7.2 user guide",
+        "kind": "Manual",
+        "note": "Look up virtual hardware settings and snapshot operations. Check which guest state a restore would replace before choosing it.",
+        "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html"
+      },
+      {
+        "title": "Import the Kali VMware image",
+        "kind": "Guide",
+        "note": "Follow the illustrated Workstation import steps and identify the .vmx configuration file in the extracted folder.",
+        "url": "https://www.kali.org/docs/virtualization/import-premade-vmware/"
+      },
+      {
+        "title": "Using VMware Workstation Pro 17",
+        "kind": "Manual",
+        "note": "Consult Broadcom’s guide for Workstation controls and virtual machine settings. Check the version selector if your menus differ.",
+        "url": "https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/workstation-pro/17-0/using-vmware-workstation-pro.html"
+      },
+      {
+        "title": "VMware guest tools in Kali",
+        "kind": "Guide",
+        "note": "Check Kali’s guidance for the open-vm-tools desktop package when screen resizing or desktop integration stops working.",
+        "url": "https://www.kali.org/docs/virtualization/install-vmware-guest-tools/"
+      },
+      {
+        "title": "VMware open-vm-tools project",
+        "kind": "Manual",
+        "note": "Read the project README to distinguish the core guest services from the features intended for graphical desktops.",
+        "url": "https://github.com/vmware/open-vm-tools"
+      }
+    ]
+  },
+  {
+    "id": "xfce",
+    "topic": "Xfce desktop",
+    "lesson": "first-boot",
+    "items": [
+      {
+        "title": "Xfce documentation",
+        "kind": "Directory",
+        "note": "Choose the desktop component you need, such as the panel or settings manager. Check the version where the project offers several guides.",
+        "url": "https://docs.xfce.org/"
+      },
+      {
+        "title": "Thunar file manager window",
+        "kind": "Guide",
+        "note": "Identify the location bar, side pane and main view. Compare the folder shown in Thunar with your terminal’s working directory.",
+        "url": "https://docs.xfce.org/xfce/thunar/the-file-manager-window"
+      },
+      {
+        "title": "Keyboard layouts and shortcuts",
+        "kind": "Guide",
+        "note": "Find the Layout tab before adding Greek and English. Use the shortcut section to distinguish a layout switch from an application shortcut.",
+        "url": "https://docs.xfce.org/xfce/xfce4-settings/keyboard"
+      },
+      {
+        "title": "Display settings",
+        "kind": "Guide",
+        "note": "Find the active monitor and compare resolution choices with the virtual display settings on your host.",
+        "url": "https://docs.xfce.org/xfce/xfce4-settings/display"
+      }
+    ]
+  },
+  {
+    "id": "networking",
+    "topic": "NetworkManager & IP",
+    "lesson": "networking",
+    "items": [
+      {
+        "title": "NetworkManager command reference",
+        "kind": "Manual",
+        "note": "Compare nmcli device status with nmcli connection show. A device and its connection profile describe different parts of the setup.",
+        "url": "https://networkmanager.dev/docs/api/latest/nmcli.html"
+      },
+      {
+        "title": "Interface addresses · ip-address(8)",
+        "kind": "Manual",
+        "note": "Read the show section to interpret the local address, prefix length and scope on a guest interface.",
+        "url": "https://man7.org/linux/man-pages/man8/ip-address.8.html"
+      },
+      {
+        "title": "Routing table · ip-route(8)",
+        "kind": "Manual",
+        "note": "Find the meaning of default, via and dev in a route. Use them to identify a local gateway and outgoing interface.",
+        "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+      },
+      {
+        "title": "VirtualBox networking modes",
+        "kind": "Manual",
+        "note": "Use Oracle’s comparison of NAT, bridged and host-only networking to explain which links your practice guest needs.",
+        "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html"
+      }
+    ]
+  },
+  {
+    "id": "standards",
+    "topic": "Internet standards & registries",
+    "lesson": "network-calculators#subnet",
+    "items": [
+      {
+        "title": "RFC 1918 · Private IPv4 addresses",
+        "kind": "RFC",
+        "note": "Read section 3 and write down the three private blocks. Check where the private part of the 172 range ends.",
+        "url": "https://www.rfc-editor.org/rfc/rfc1918.html"
+      },
+      {
+        "title": "RFC 4632 · Classless addressing",
+        "kind": "RFC",
+        "note": "Start with section 3.1 to connect the slash in CIDR notation to the number of fixed bits in a network prefix.",
+        "url": "https://www.rfc-editor.org/rfc/rfc4632.html"
+      },
+      {
+        "title": "RFC 3021 · Point-to-point links",
+        "kind": "RFC",
+        "note": "Read section 2.1 to see why both addresses can represent endpoints on an IPv4 /31 point-to-point link.",
+        "url": "https://www.rfc-editor.org/rfc/rfc3021.html"
+      },
+      {
+        "title": "IANA special-purpose IPv4 registry",
+        "kind": "Directory",
+        "note": "Check the designated use of a block such as 192.0.2.0/24. Compare the purpose and reachability columns before classifying it.",
+        "url": "https://www.iana.org/assignments/iana-ipv4-special-registry/"
+      }
+    ]
+  },
+  {
+    "id": "python",
+    "topic": "Python environments",
+    "lesson": "troubleshooting#faq-externally-managed",
+    "items": [
+      {
+        "title": "Python 3 documentation",
+        "kind": "Directory",
+        "note": "Use the version selector to match your interpreter. The library reference explains modules, while the language reference explains syntax.",
+        "url": "https://docs.python.org/3/"
+      },
+      {
+        "title": "The Python Tutorial",
+        "kind": "Tutorial",
+        "note": "If you already know basic programming, start with the interpreter and introductory examples before moving on to modules.",
+        "url": "https://docs.python.org/3/tutorial/"
+      },
+      {
+        "title": "Virtual environments and packages",
+        "kind": "Tutorial",
+        "note": "Follow the official tutorial to understand how a project gets its own interpreter and package directory. Compare activation with selecting the interpreter directly.",
+        "url": "https://docs.python.org/3/tutorial/venv.html"
+      },
+      {
+        "title": "Python applications on Kali",
+        "kind": "Guide",
+        "note": "Use Kali’s guidance to decide when a distribution package, pipx or a project environment fits your task. Look up the externally managed environment message here.",
+        "url": "https://www.kali.org/docs/general-use/python3-external-packages/"
+      }
+    ]
+  },
+  {
+    "id": "free-learning",
+    "topic": "Free learning resources",
+    "lesson": "30-day-roadmap",
+    "items": [
+      {
+        "title": "Software Carpentry · The Unix Shell",
+        "kind": "Tutorial",
+        "note": "Use the supplied practice data for navigation, pipes, filters and loops. Work through the file exercises before the shell scripting lesson.",
+        "url": "https://swcarpentry.github.io/shell-novice/"
+      },
+      {
+        "title": "The Linux Command Line",
+        "kind": "Book",
+        "note": "William Shotts offers a free PDF edition on the book page. Start with navigation and file manipulation, then revisit the examples in a practice directory.",
+        "url": "https://linuxcommand.org/tlcl.php"
+      },
+      {
+        "title": "MIT Missing Semester · The Shell",
+        "kind": "Tutorial",
+        "note": "Read the 2020 lecture notes and try the introductory shell exercises. Review the examples on input and output redirection before experimenting.",
+        "url": "https://missing.csail.mit.edu/2020/course-shell/"
+      },
+      {
+        "title": "Ubuntu · The Linux command line for beginners",
+        "kind": "Tutorial",
+        "note": "Practice paths, folders and simple commands step by step. Use the Kali chapters for distribution-specific software and setup instructions.",
+        "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+      },
+      {
+        "title": "The Debian Administrator’s Handbook",
+        "kind": "Book",
+        "note": "Read the free online edition for a longer explanation of system administration. Pick one section on packages or filesystems and summarize it in your own words.",
+        "url": "https://www.debian.org/doc/manuals/debian-handbook/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1042 @@
+[
+  {
+    "name": "pwd",
+    "category": "Navigation",
+    "example": "pwd",
+    "note": "Print the absolute working directory.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "cd",
+    "category": "Navigation",
+    "example": "cd \"$HOME/KaliPractice\"",
+    "note": "Change the current shell directory. Check it with pwd.",
+    "effect": "Shell only",
+    "level": "Beginner"
+  },
+  {
+    "name": "ls",
+    "category": "Navigation",
+    "example": "ls -la .",
+    "note": "List entries including hidden files and permissions.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "tree",
+    "category": "Navigation",
+    "example": "tree -L 1 .",
+    "note": "Show one level of folders and files.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "realpath",
+    "category": "Navigation",
+    "example": "realpath .",
+    "note": "Resolve the current directory to an absolute path.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "basename",
+    "category": "Navigation",
+    "example": "basename /etc/os-release",
+    "note": "Return just os-release.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "dirname",
+    "category": "Navigation",
+    "example": "dirname /etc/os-release",
+    "note": "Return the parent path /etc.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "readlink",
+    "category": "Navigation",
+    "example": "readlink -f /bin",
+    "note": "Resolve a symbolic link to its final path.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "mkdir",
+    "category": "File management",
+    "example": "mkdir drafts",
+    "note": "Create a directory. An existing name causes an error.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "touch",
+    "category": "File management",
+    "example": "touch blank.txt",
+    "note": "Create an empty file or update its timestamps.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "cp",
+    "category": "File management",
+    "example": "cp -i notes.txt copy.txt",
+    "note": "Copy notes and ask before overwriting a destination.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "mv",
+    "category": "File management",
+    "example": "mv -i copy.txt renamed.txt",
+    "note": "Rename the practice copy. Check the prompt if a destination exists.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "ln",
+    "category": "File management",
+    "example": "ln -s notes.txt shortcut",
+    "note": "Create a symbolic link referring to notes.txt.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "rmdir",
+    "category": "File management",
+    "example": "rmdir drafts",
+    "note": "Remove only the empty practice directory. Fails if not empty.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "mktemp",
+    "category": "File management",
+    "example": "mktemp -d",
+    "note": "Create a private temporary directory and print its path.",
+    "effect": "Writes files",
+    "level": "Intermediate"
+  },
+  {
+    "name": "install",
+    "category": "File management",
+    "example": "install -m 600 notes.txt private.txt",
+    "note": "Copy with owner-only access. Replaces private.txt if present.",
+    "effect": "Writes files",
+    "level": "Intermediate"
+  },
+  {
+    "name": "stat",
+    "category": "File management",
+    "example": "stat notes.txt",
+    "note": "Show size, owner, permissions and recorded timestamps.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "file",
+    "category": "File management",
+    "example": "file notes.txt",
+    "note": "Identify the likely file type from its contents.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "cmp",
+    "category": "File management",
+    "example": "cmp notes.txt notes.txt",
+    "note": "Compare bytes. Identical files produce no output.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "diff",
+    "category": "File management",
+    "example": "diff -u notes.txt notes.txt",
+    "note": "Show a unified difference. Matching files produce no output.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "cat",
+    "category": "Reading files",
+    "example": "cat notes.txt",
+    "note": "Print every line in the sample.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "tac",
+    "category": "Reading files",
+    "example": "tac notes.txt",
+    "note": "Show the last line first.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "head",
+    "category": "Reading files",
+    "example": "head -n 2 notes.txt",
+    "note": "Print the first two lines.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "tail",
+    "category": "Reading files",
+    "example": "tail -n 1 notes.txt",
+    "note": "Print only the final line.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "less",
+    "category": "Reading files",
+    "example": "less notes.txt",
+    "note": "Page through text. Press q to return.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "more",
+    "category": "Reading files",
+    "example": "more notes.txt",
+    "note": "Read one screen at a time. Space advances a page.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "nl",
+    "category": "Reading files",
+    "example": "nl -ba notes.txt",
+    "note": "Number all lines including empty ones.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "od",
+    "category": "Reading files",
+    "example": "od -An -tx1 -N8 notes.txt",
+    "note": "Display the first eight bytes in hexadecimal.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "wc",
+    "category": "Text processing",
+    "example": "wc -l notes.txt",
+    "note": "Count line endings. The sample has three.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "sort",
+    "category": "Text processing",
+    "example": "sort notes.txt",
+    "note": "Order lines without rewriting the input.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "uniq",
+    "category": "Text processing",
+    "example": "uniq -c notes.txt",
+    "note": "Count adjacent equal lines. The first group contains two.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "cut",
+    "category": "Text processing",
+    "example": "cut -d: -f1 notes.txt",
+    "note": "Print the field before each colon.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "awk",
+    "category": "Text processing",
+    "example": "awk -F: '{print $2}' notes.txt",
+    "note": "Print the second field from each record.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "sed",
+    "category": "Text processing",
+    "example": "sed -n '2p' notes.txt",
+    "note": "Print the second line without editing the file.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "tr",
+    "category": "Text processing",
+    "example": "tr 'a-z' 'A-Z' < notes.txt",
+    "note": "Convert lowercase ASCII to uppercase on standard output.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "paste",
+    "category": "Text processing",
+    "example": "paste -s notes.txt",
+    "note": "Join the lines into one tab-separated row.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "rev",
+    "category": "Text processing",
+    "example": "rev notes.txt",
+    "note": "Reverse characters within each line.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "fold",
+    "category": "Text processing",
+    "example": "fold -w 5 notes.txt",
+    "note": "Wrap text at five columns.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "fmt",
+    "category": "Text processing",
+    "example": "fmt -w 40 notes.txt",
+    "note": "Reflow paragraphs to a target width.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "printf",
+    "category": "Text processing",
+    "example": "printf '%s\\n' 'Kali Linux'",
+    "note": "Print a formatted line ending with a newline.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "grep",
+    "category": "Searching and filtering",
+    "example": "grep -n 'blue' notes.txt",
+    "note": "Find matching lines and display their numbers.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "find",
+    "category": "Searching and filtering",
+    "example": "find . -maxdepth 1 -name '*.txt'",
+    "note": "Find text files in the practice directory only.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "locate",
+    "category": "Searching and filtering",
+    "example": "locate -l 3 os-release",
+    "note": "Show up to three indexed paths. The index may be missing or stale.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "which",
+    "category": "Searching and filtering",
+    "example": "which ls",
+    "note": "Show how this environment resolves ls. Aliases may appear.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "whereis",
+    "category": "Searching and filtering",
+    "example": "whereis ls",
+    "note": "Locate program and manual paths.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "type",
+    "category": "Searching and filtering",
+    "example": "type cd",
+    "note": "Identify a shell builtin or other command type.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "command",
+    "category": "Searching and filtering",
+    "example": "command -v grep",
+    "note": "Show how the shell resolves grep.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "comm",
+    "category": "Searching and filtering",
+    "example": "comm -12 notes.txt notes.txt",
+    "note": "Print common lines of two sorted inputs. The sample is already sorted.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "uname",
+    "category": "System information",
+    "example": "uname -sr",
+    "note": "Show kernel name and release, not the distribution version.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "hostname",
+    "category": "System information",
+    "example": "hostname",
+    "note": "Print the guest computer name.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "uptime",
+    "category": "System information",
+    "example": "uptime",
+    "note": "Show running time and recent load averages.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "free",
+    "category": "System information",
+    "example": "free -h",
+    "note": "Display memory usage. Check available memory as well as free.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "lscpu",
+    "category": "System information",
+    "example": "lscpu",
+    "note": "Inspect CPU architecture and virtual CPU count.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "lsusb",
+    "category": "System information",
+    "example": "lsusb",
+    "note": "List USB devices visible to this guest.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "lspci",
+    "category": "System information",
+    "example": "lspci",
+    "note": "List PCI devices visible in the current system.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "date",
+    "category": "System information",
+    "example": "date -u",
+    "note": "Show the current time in UTC.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "timedatectl",
+    "category": "System information",
+    "example": "timedatectl status",
+    "note": "Check timezone and synchronization status.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "locale",
+    "category": "System information",
+    "example": "locale",
+    "note": "Display the language and regional settings.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "ps",
+    "category": "Processes",
+    "example": "ps -u \"$(id -un)\"",
+    "note": "List processes associated with your current user.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "top",
+    "category": "Processes",
+    "example": "top -b -n 1",
+    "note": "Print one process and resource snapshot.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "htop",
+    "category": "Processes",
+    "example": "htop",
+    "note": "Explore a live process list. Press q to exit.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "pgrep",
+    "category": "Processes",
+    "example": "pgrep -x systemd",
+    "note": "List process IDs matching the exact name, if present.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "pidof",
+    "category": "Processes",
+    "example": "pidof systemd",
+    "note": "Find process IDs for a named program.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "pstree",
+    "category": "Processes",
+    "example": "pstree -p",
+    "note": "Display the process hierarchy with numeric IDs.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "jobs",
+    "category": "Processes",
+    "example": "jobs",
+    "note": "Show jobs in this shell. Empty output is normal.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "sleep",
+    "category": "Processes",
+    "example": "sleep 1",
+    "note": "Pause for one second and return to the prompt.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "systemctl",
+    "category": "Services and logs",
+    "example": "systemctl is-active NetworkManager",
+    "note": "Report service state without starting or stopping it.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "journalctl",
+    "category": "Services and logs",
+    "example": "journalctl -b -n 10 --no-pager",
+    "note": "Read ten accessible entries from this boot. Keep logs private.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "dmesg",
+    "category": "Services and logs",
+    "example": "dmesg --level=err",
+    "note": "Show kernel errors where permitted. Restricted access is normal.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "service",
+    "category": "Services and logs",
+    "example": "service --status-all",
+    "note": "Request status from installed service scripts. Results vary by system.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "loginctl",
+    "category": "Services and logs",
+    "example": "loginctl list-sessions",
+    "note": "Display login sessions on a systemd host.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "systemd-analyze",
+    "category": "Services and logs",
+    "example": "systemd-analyze time",
+    "note": "Summarize startup timing when available.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "last",
+    "category": "Services and logs",
+    "example": "last -n 3",
+    "note": "Show three recent login records if available. Keep the output private.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "whoami",
+    "category": "Users and groups",
+    "example": "whoami",
+    "note": "Print the current effective account name.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "id",
+    "category": "Users and groups",
+    "example": "id",
+    "note": "Show user ID and group memberships.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "groups",
+    "category": "Users and groups",
+    "example": "groups",
+    "note": "List your current groups by name.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "who",
+    "category": "Users and groups",
+    "example": "who",
+    "note": "Display recorded logged-in sessions.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "w",
+    "category": "Users and groups",
+    "example": "w -h",
+    "note": "Show current sessions and activity without a heading.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "users",
+    "category": "Users and groups",
+    "example": "users",
+    "note": "Print session usernames on one line.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "getent",
+    "category": "Users and groups",
+    "example": "getent passwd \"$(id -un)\"",
+    "note": "Show your own account record, home directory and shell.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "logname",
+    "category": "Users and groups",
+    "example": "logname",
+    "note": "Show the login identity. Some terminal sessions lack one.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "chmod",
+    "category": "Permissions",
+    "example": "chmod 600 notes.txt",
+    "note": "Allow only the owner to read and write the practice file.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "umask",
+    "category": "Permissions",
+    "example": "umask",
+    "note": "Show the shell default permission mask without changing it.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "getfacl",
+    "category": "Permissions",
+    "example": "getfacl notes.txt",
+    "note": "Display owner, group and access control entries.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "namei",
+    "category": "Permissions",
+    "example": "namei -l \"$HOME\"",
+    "note": "Inspect permissions along the path to your home directory.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "test",
+    "category": "Permissions",
+    "example": "test -r notes.txt && echo readable",
+    "note": "Print readable if the current user can read the file.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "lsattr",
+    "category": "Permissions",
+    "example": "lsattr notes.txt",
+    "note": "Show filesystem attributes if the filesystem supports them.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "apt",
+    "category": "Package management",
+    "example": "apt show bash",
+    "note": "Read package metadata without installing anything.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "apt-cache",
+    "category": "Package management",
+    "example": "apt-cache policy bash",
+    "note": "Compare installed and candidate versions.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "dpkg",
+    "category": "Package management",
+    "example": "dpkg -s bash",
+    "note": "Show the local package status record.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "dpkg-query",
+    "category": "Package management",
+    "example": "dpkg-query -L bash",
+    "note": "List paths recorded for the installed package.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "apt-mark",
+    "category": "Package management",
+    "example": "apt-mark showhold",
+    "note": "List held packages. Empty output means none are listed.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "apt-get",
+    "category": "Package management",
+    "example": "apt-get -s install tree",
+    "note": "Simulate installation without applying the proposed changes.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "dpkg-deb",
+    "category": "Package management",
+    "example": "dpkg-deb --version",
+    "note": "Display the Debian package archive utility version.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "apt-config",
+    "category": "Package management",
+    "example": "apt-config shell CACHE Dir::Cache",
+    "note": "Show the configured APT cache path setting.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "update-alternatives",
+    "category": "Package management",
+    "example": "update-alternatives --display editor",
+    "note": "Inspect registered editors without changing the selection.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "pipx",
+    "category": "Package management",
+    "example": "pipx --version",
+    "note": "Check whether the isolated Python application manager is available.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "ip",
+    "category": "Local networking",
+    "example": "ip -brief address show dev lo",
+    "note": "Show the loopback interface and local addresses.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "ss",
+    "category": "Local networking",
+    "example": "ss -s",
+    "note": "Summarize local socket counts.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "ping",
+    "category": "Local networking",
+    "example": "ping -c 3 127.0.0.1",
+    "note": "Check the IPv4 loopback path, not internet access.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "nmcli",
+    "category": "Local networking",
+    "example": "nmcli device status",
+    "note": "Review NetworkManager interface states.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "hostnamectl",
+    "category": "Local networking",
+    "example": "hostnamectl status",
+    "note": "Read local host and virtualization information.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "networkctl",
+    "category": "Local networking",
+    "example": "networkctl list",
+    "note": "List links known to systemd networking. Devices may be unmanaged.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "ethtool",
+    "category": "Local networking",
+    "example": "ethtool -i lo",
+    "note": "Request local driver information. Loopback may report unsupported.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "netstat",
+    "category": "Local networking",
+    "example": "netstat -s",
+    "note": "Read local protocol counters if net-tools is installed.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "rfkill",
+    "category": "Local networking",
+    "example": "rfkill list",
+    "note": "Display local radio block status. A VM may list no radios.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "resolvectl",
+    "category": "Local networking",
+    "example": "resolvectl status",
+    "note": "Show resolver configuration if systemd-resolved is in use.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "df",
+    "category": "Disk and storage",
+    "example": "df -h /",
+    "note": "Read free space on the guest root filesystem.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "du",
+    "category": "Disk and storage",
+    "example": "du -sh .",
+    "note": "Measure allocated space in the current practice folder.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "lsblk",
+    "category": "Disk and storage",
+    "example": "lsblk -o NAME,SIZE,TYPE",
+    "note": "List local block devices and sizes.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "findmnt",
+    "category": "Disk and storage",
+    "example": "findmnt /",
+    "note": "Identify the filesystem mounted at the root path.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "mount",
+    "category": "Disk and storage",
+    "example": "mount",
+    "note": "List current mounts. No device or mount point is supplied.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "lslocks",
+    "category": "Disk and storage",
+    "example": "lslocks",
+    "note": "List local file locks visible to your account.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "swapon",
+    "category": "Disk and storage",
+    "example": "swapon --show",
+    "note": "Display active swap areas without enabling anything.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "lsmem",
+    "category": "Disk and storage",
+    "example": "lsmem",
+    "note": "Display memory block ranges if supported.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "tar",
+    "category": "Compression and archives",
+    "example": "tar -cf practice.tar notes.txt",
+    "note": "Create an archive. An existing practice.tar will be replaced.",
+    "effect": "Writes files",
+    "level": "Intermediate"
+  },
+  {
+    "name": "gzip",
+    "category": "Compression and archives",
+    "example": "gzip -c notes.txt > /dev/null",
+    "note": "Compress to a discarded stream without replacing the source.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "zip",
+    "category": "Compression and archives",
+    "example": "zip practice.zip notes.txt",
+    "note": "Create or update the practice archive.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "unzip",
+    "category": "Compression and archives",
+    "example": "unzip -l practice.zip",
+    "note": "List members after creating practice.zip.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "xz",
+    "category": "Compression and archives",
+    "example": "xz --help",
+    "note": "Read the available archive listing options.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "bzip2",
+    "category": "Compression and archives",
+    "example": "bzip2 -c notes.txt > /dev/null",
+    "note": "Compress to a discarded stream while retaining the original.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "7z",
+    "category": "Compression and archives",
+    "example": "7z a practice.7z notes.txt",
+    "note": "Add notes to a new or existing practice archive.",
+    "effect": "Writes files",
+    "level": "Beginner"
+  },
+  {
+    "name": "zstd",
+    "category": "Compression and archives",
+    "example": "zstd -o practice.zst notes.txt",
+    "note": "Write compressed output to a separate file.",
+    "effect": "Writes files",
+    "level": "Intermediate"
+  },
+  {
+    "name": "man",
+    "category": "Help and documentation",
+    "example": "man ls",
+    "note": "Open the ls manual. Press q to close it.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "info",
+    "category": "Help and documentation",
+    "example": "info coreutils",
+    "note": "Read the Coreutils manual if installed. Press q to exit.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "whatis",
+    "category": "Help and documentation",
+    "example": "whatis grep",
+    "note": "Show a short manual description if indexed.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "apropos",
+    "category": "Help and documentation",
+    "example": "apropos -s 1 directory",
+    "note": "Find user command manuals mentioning directory.",
+    "effect": "Read-only",
+    "level": "Intermediate"
+  },
+  {
+    "name": "help",
+    "category": "Help and documentation",
+    "example": "bash -c 'help cd'",
+    "note": "Read Bash builtin documentation even when the current shell is Zsh.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "echo",
+    "category": "Help and documentation",
+    "example": "echo \"$SHELL\"",
+    "note": "Display the configured login shell, not necessarily the current process.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  },
+  {
+    "name": "bash",
+    "category": "Help and documentation",
+    "example": "bash --version",
+    "note": "Show the installed Bash version.",
+    "effect": "Read-only",
+    "level": "Beginner"
+  }
+]

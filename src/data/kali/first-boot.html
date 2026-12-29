@@ -1,0 +1,90 @@
+<h2>1. Make sure you are inside the guest</h2>
+<p>Start the machine you prepared in <a href="../virtualbox/">VirtualBox</a> or <a href="../vmware/">VMware</a>. You only need one. Keep the network disconnected until you have changed the public default password and tested a fresh login. Use the terminal inside Kali, not Windows PowerShell.</p>
+<p>First goal: create a folder in the graphical file manager and find the same folder in the terminal. You will then check the clock, display and connection before updating the guest.</p>
+<h2>2. Explore the Xfce desktop</h2>
+<figure><img src="/images/guides/kali-linux-tools-encyclopedia/first-boot/win-kex-win.png" width="1920" height="1200" alt="Kali Xfce desktop with the applications menu open at the upper left and status icons at the upper right"><figcaption>Figure 1. Xfce in the <a href="https://www.kali.org/docs/wsl/win-kex/">Kali Win-KeX documentation</a> by Re4son. This is a desktop reference, not a VirtualBox or VMware boot screen. Your wallpaper and panel may differ. <a href="https://www.kali.org/docs/wsl/win-kex/win-kex-win.png">Original PNG</a>, unchanged · <a download href="/images/guides/kali-linux-tools-encyclopedia/LICENSE">GPL v3</a>.</figcaption></figure>
+<fieldset id="desktop-tour"><legend>Desktop explorer</legend>
+<label>What do you want to do?<select>
+<option>Find an application</option><option>Open a terminal</option><option>Browse files</option><option>Inspect networking</option><option>Adjust the panel</option><option>Switch workspaces</option>
+</select></label><p role="status"></p></fieldset>
+<p>If your screen looks different, check the desktop session in the system guide below. These menu names describe Xfce. You do not need to replace another desktop just to follow the terminal exercises.</p>
+<h3>Practice: one folder, two views</h3>
+<ol><li>Open File Manager (Thunar), select Home and create a folder named <code>KaliPractice</code>. If it already exists, leave its contents untouched.</li><li>Open Terminal Emulator and enter the following commands:</li></ol>
+<pre><code>cd "$HOME/KaliPractice"
+pwd
+ls -a</code></pre>
+<p>When signed in as kali, a typical path is <code>/home/kali/KaliPractice</code>. The name is case-sensitive. In an empty directory, <code>ls -a</code> lists two entries, <code>.</code> (current directory) and <code>..</code> (parent directory). Both windows refer to the same location.</p>
+<details><summary>Why did the terminal stay in the old directory?</summary><p>If cd reports an error, the next command still runs in the previous directory. Compare the spelling and capitalization with Thunar. Check that you created the folder under Home, not Desktop.</p></details>
+<h2>3. Set the keyboard, display and clock</h2>
+<ul><li><strong>Keyboard:</strong> open Settings Manager → Keyboard → Layout. If necessary, turn off system defaults to add a layout. For Greek and English, keep both layouts and test switching in a text editor with harmless text, never a password.</li>
+<li><strong>Display:</strong> open Settings Manager → Display. Choose a comfortable resolution. Confirm the new mode only if the entire desktop is visible. Try resizing the VM window before installing any additional software.</li>
+<li><strong>Language:</strong> keyboard layout controls what you type. The locale controls language and regional formatting. Inspect the current locale below before deciding whether to change it.</li>
+<li><strong>Clock:</strong> check the system timezone separately from the panel clock. For a guest intended to use Greek local time, the optional example below changes the system timezone. Skip it if you prefer UTC.</li></ul>
+<pre><code>timedatectl status</code></pre>
+<pre><code>sudo timedatectl set-timezone Europe/Athens</code></pre>
+<p>Check the result again with <code>timedatectl status</code>. To undo the change, use the previous timezone you recorded. Do not manually add an offset for daylight saving.</p>
+<h2>4. Read your system information</h2>
+<fieldset id="guest-info"><legend>Choose a question</legend><label>System detail<select><option>Current user</option><option>Desktop session</option><option>Distribution</option><option>Language and locale</option><option>Free disk space</option><option>Memory</option><option>NetworkManager state</option></select></label>
+<pre><code>id</code></pre><p role="status"></p></fieldset>
+<p>These commands are read-only. The guide never runs them on your computer. A normal account can use sudo for individual administrative tasks. You do not need a permanent root session.</p>
+<h2>5. Verify guest integration</h2>
+<p>Use only the row for your virtualization software. These checks list packages; they do not install a second set of guest tools.</p>
+<details><summary>VirtualBox</summary><pre><code>dpkg-query -W virtualbox-guest-utils virtualbox-guest-x11</code></pre><p>Try the guest display auto-resize option. Keep file sharing and the shared clipboard disabled unless specifically needed.</p></details>
+<details><summary>VMware Workstation</summary><pre><code>dpkg-query -W open-vm-tools open-vm-tools-desktop</code></pre><p>Try guest autofit and resize the window. A version string alone is not a functional test.</p></details>
+<h2>6. Update a clean Kali Rolling VM</h2>
+<p>Start from the clean snapshot in the installation chapter. Save your work and confirm there is free disk space. With the VM powered off, select NAT and enable the virtual network cable. Start Kali and check the NetworkManager panel icon. A virtual Ethernet connection is normal even if Windows uses Wi-Fi.</p>
+<p>For a standard Kali Rolling installation using official repositories, refresh the package lists first:</p>
+<pre><code>sudo apt update</code></pre>
+<p>Stop if you see repository, signature or name resolution errors. Do not bypass signature checks. If the refresh succeeds, review the proposed upgrade:</p>
+<pre><code>sudo apt full-upgrade</code></pre>
+<p>This can install or remove packages. Read the summary before confirming. Answer <code>n</code> if the proposed changes are unexpected. Keep the VM powered on during installation. After completion, restart the guest and verify the desktop and your practice folder.</p>
+<h2>7. Save a second recovery point</h2>
+<p>Shut down normally, disconnect the network for offline practice and take a new snapshot named <code>Updated Xfce workspace</code>. Keep the previous snapshot until the new one is verified. Store important files independently of the VM.</p>
+<fieldset id="boot-review"><legend>First boot checklist</legend>
+<label><input type="checkbox"> Tested my private login</label>
+<label><input type="checkbox"> Located the same folder in Thunar and Terminal</label>
+<label><input type="checkbox"> Checked keyboard and display</label>
+<label><input type="checkbox"> Verified locale and timezone</label>
+<label><input type="checkbox"> Checked guest integration and disk space</label>
+<label><input type="checkbox"> Reviewed network settings and update results</label>
+<label><input type="checkbox"> Verified the desktop after restart</label>
+<label><input type="checkbox"> Saved the new snapshot</label>
+<progress max="8" value="0" aria-label="First boot steps checked"></progress><p role="status"></p><button type="button">Clear checklist</button></fieldset>
+<p>Official references: <a href="https://www.kali.org/docs/general-use/xfce-faq/">Kali Xfce FAQ</a> · <a href="https://www.kali.org/docs/general-use/updating-kali/">Updating Kali</a>.</p>
+<script>
+(()=>{
+ const tour=document.getElementById('desktop-tour');
+ const tips=[
+  'Open the applications menu at the upper left. Search by name instead of browsing every category.',
+  'Search for Terminal Emulator. Use a terminal inside the guest rather than PowerShell on the host.',
+  'Open File Manager and choose Home in the sidebar. Ctrl+H toggles hidden files in Thunar.',
+  'Use the network indicator in the panel notification area. Disconnected is expected during initial setup.',
+  'Right-click an empty panel area and open Panel Preferences. Note the old size before adjusting it.',
+  'Use the workspace switcher if visible. A window on another workspace is still running.'
+ ];
+ const info=document.getElementById('guest-info');
+ const commands=[
+  ['id','uid identifies your account, gid its primary group and groups your memberships.'],
+  ['echo "$XDG_CURRENT_DESKTOP"','Look for XFCE. A blank result can occur outside a graphical login.'],
+  ['cat /etc/os-release','PRETTY_NAME identifies the installed distribution, not the host OS.'],
+  ['locale','LANG sets the default. LC_ variables can override individual categories.'],
+  ['df -h /','Read Avail for the guest root filesystem. Host disk space is separate.'],
+  ['free -h','Compare total and available memory. Cached memory is not necessarily unavailable.'],
+  ['nmcli device status','Read TYPE and STATE together. A connected adapter alone does not prove internet access.']
+ ];
+ tour.onchange=()=>{tour.querySelector('p').textContent=tips[tour.querySelector('select').selectedIndex]};
+ info.onchange=()=>{
+  const [command,description]=commands[info.querySelector('select').selectedIndex];
+  info.querySelector('code').textContent=command;
+  info.querySelector('p').textContent=description;
+ };
+ tour.onchange();info.onchange();
+ const box=document.getElementById('boot-review'),items=Array.from(box.querySelectorAll('input'));
+ function refresh(){
+  const total=items.filter(i=>i.checked).length;
+  box.querySelector('progress').value=total;
+  box.querySelector('p').textContent=`${total}/${items.length} checked this visit. Mark the chapter complete separately to save progress.`;
+ }
+ box.onchange=refresh;box.querySelector('button').onclick=()=>{items.forEach(i=>i.checked=false);refresh()};refresh();
+})();
+</script>

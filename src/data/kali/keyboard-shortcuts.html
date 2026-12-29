@@ -1,0 +1,7 @@
+<p>First check which window has focus. <kbd>Ctrl</kbd> + <kbd>L</kbd> opens the location bar in Thunar and clears the screen at a Bash prompt. Hold keys joined by a plus sign together. The key badges below are labels, so you can browse this page without triggering shortcuts.</p>
+<details id="shortcut-practice">
+  <summary>Try it in one minute · Bash and Zsh handle Ctrl+U differently</summary>
+  <p>In a terminal, type <code>bash</code> or <code>zsh</code> and press Enter to start the shell you want to test. Type <code>echo red blue</code> without pressing Enter. Press the left arrow four times to place the cursor just before <code>blue</code>.</p>
+  <p>Press <kbd>Ctrl</kbd> + <kbd>U</kbd>. In the default Emacs editing mode, Bash leaves <code>blue</code> on the line. Zsh leaves an empty prompt. Press <kbd>Ctrl</kbd> + <kbd>Y</kbd> to bring the text back, then <kbd>Ctrl</kbd> + <kbd>C</kbd> to discard the line without running it.</p>
+  <p>If your result differs, check the binding at a fresh prompt. In Bash, <code>bind -q unix-line-discard</code> lists the keys for cutting back to the start. In Zsh, <code>bindkey '^U'</code> shows the action assigned to Ctrl+U. Type <code>exit</code> to leave the shell you started for this exercise.</p>
+</details>

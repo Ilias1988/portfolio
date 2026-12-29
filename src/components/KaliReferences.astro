@@ -1,0 +1,180 @@
+---
+import topics from '../data/kali/references.json';
+import {base, chapters} from '../data/kali/course';
+
+const rows = topics.flatMap(topic => topic.items);
+const formats = [...new Set(rows.map(item => item.kind))].sort();
+function related(lesson: string) {
+  const [slug, anchor] = lesson.split('#');
+  const chapter = chapters.find(entry => entry.slug === slug);
+  if (!chapter) throw new Error('Unknown reference lesson ' + lesson);
+  return { href: base + slug + '/' + (anchor ? '#' + anchor : ''), text: 'Chapter ' + chapter.number + ' · ' + chapter.title };
+}
+---
+<div class="guide-prose" id="kali-refs">
+  <section id="ref-controls" aria-label="Find a reference" hidden>
+    <label for="ref-search">Search by title, website or keyword</label>
+    <input id="ref-search" type="search" autocomplete="off" spellcheck="false" placeholder="Try “nmcli” or “RFC 1918”"/>
+    <div class="ref-selects">
+      <label>Topic
+        <select id="ref-topic">
+          <option value="">All topics</option>
+          {topics.map(topic => <option value={topic.id}>{topic.topic} ({topic.items.length})</option>)}
+        </select>
+      </label>
+      <label>Format
+        <select id="ref-format">
+          <option value="">All formats</option>
+          {formats.map(kind => <option value={kind}>{kind}</option>)}
+        </select>
+      </label>
+    </div>
+    <div class="ref-bar">
+      <label class="ref-list"><input type="checkbox" id="ref-saved"/> Reading list only (<span id="ref-size">0</span>)</label>
+      <button type="button" class="ref-clear">Clear filters</button>
+    </div>
+    <small id="ref-storage">Your reading list stays in this browser.</small>
+    <div role="status" aria-atomic="true" id="ref-count">{rows.length} sources</div>
+  </section>
+  <noscript>All sources are listed below. Enable JavaScript for filters and a personal reading list.</noscript>
+  <div id="ref-empty" hidden>
+    <p></p><button type="button" class="ref-clear">Show all sources</button>
+  </div>
+  {topics.map(({topic,id,items,lesson}) => {
+    const link = related(lesson);
+    return (
+      <section id={'ref-'+id} class="ref-group" aria-labelledby={'topic-'+id}>
+        <h2 id={'topic-'+id}>{topic}</h2>
+        <a class="ref-lesson" href={link.href}>{link.text}</a>
+        <ul role="list">
+          {items.map(({url,title,kind,note}) =>
+            <li data-kind={kind}>
+              <div class="ref-bar">
+                <small><b>{kind}</b> · {new URL(url).hostname.replace(/^www\./,'')}</small>
+                <button type="button" hidden aria-pressed="false" aria-label={'Save '+title+' to reading list'}>Save</button>
+              </div>
+              <h3><a href={url}>{title} <span aria-hidden="true">↗</span></a></h3>
+              <p>{note}</p>
+            </li>
+          )}
+        </ul>
+        <a class="ref-top" hidden href="#ref-controls">Back to search ↑</a>
+      </section>
+    );
+  })}
+</div>
+<style is:global>
+#manual-lookup { padding:15px; border-left:3px solid var(--teal); background:#101e2b; margin:18px 0; }
+#manual-lookup summary { color:#edf6ff; font-weight:600; }
+#kali-refs { margin-bottom:30px; line-height:1.55; }
+#kali-refs [hidden] { display:none; }
+#kali-refs :is(#ref-controls,#ref-empty,ul) { background:#101e2b; border:1px solid #395363; border-radius:12px; }
+#kali-refs :is(#ref-controls,#ref-empty) { padding:18px; scroll-margin-top:94px; }
+#kali-refs label { display:block; min-width:0; font-size:.93rem; font-weight:600; margin:0; }
+#kali-refs :is(select,input[type=search]) { display:block; box-sizing:border-box; width:100%; min-width:0; margin:6px 0 0; padding:10px; color:#f2f8fc; background:#07151f; color-scheme:dark; border:1px solid #61839b; border-radius:7px; font:1rem/1.35 var(--font-sans); }
+#ref-search::placeholder { color:#abc3d5; }
+#kali-refs :is(input,select,button,a):focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+#kali-refs .ref-selects { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:12px; margin:12px 0; }
+#kali-refs .ref-bar { display:flex; flex-wrap:wrap; gap:5px 12px; align-items:center; justify-content:space-between; }
+#kali-refs .ref-list { cursor:pointer; padding:10px 0; }
+#kali-refs #ref-saved { vertical-align:middle; width:18px; height:18px; margin:0 6px 2px 0; accent-color:var(--teal); }
+#kali-refs small,.ref-top,#kali-refs .ref-lesson { color:#bbcede; font-size:.86rem; overflow-wrap:anywhere; }
+#kali-refs button { min-width:80px; padding:8px 12px; min-height:40px; font:600 .88rem/1.4 var(--font-sans); background:#192f40; color:#e4eff7; border:1px solid #55748b; }
+#kali-refs button:hover { border-color:var(--teal); }
+#kali-refs button[aria-pressed=true] { color:#0a232d; background:var(--teal); }
+#ref-count { color:var(--teal); font-weight:600; border-top:1px solid #395363; margin-top:12px; padding-top:12px; }
+#kali-refs h2 { font-size:1.44rem; margin:32px 0 4px; padding:0; border:0; }
+#kali-refs ul { list-style:none; padding:0; margin:12px 0 5px; }
+#kali-refs li { margin:0; padding:14px 18px 18px; }
+#kali-refs li + li { border-top:1px solid #395363; }
+#kali-refs li b { color:#e0ecf7; }
+#kali-refs h3 { font-size:1.09rem; line-height:1.45; margin:5px 0; }
+#kali-refs p { font-size:.96rem; margin:0; }
+#ref-empty p { padding-bottom:12px; }
+#kali-refs .ref-top { display:inline-block; padding:7px 0; }
+@media(max-width:600px) {
+  #kali-refs .ref-selects { grid-template-columns:minmax(0,1fr); }
+  #kali-refs :is(#ref-controls,#ref-empty,li) { padding:12px; }
+}
+@media print {
+  #kali-refs :is(#ref-controls,button,.ref-top) { display:none; }
+  #kali-refs li { break-inside:avoid; }
+  #kali-refs h3 a::after { content:" " attr(href); display:block; font-size:9pt; overflow-wrap:anywhere; }
+}
+</style>
+<script>
+  function setupReferences(root: HTMLElement) {
+    const key = 'kali-reading-v1';
+    const query = root.querySelector<HTMLInputElement>('#ref-search')!;
+    const topic = root.querySelector<HTMLSelectElement>('#ref-topic')!;
+    const format = root.querySelector<HTMLSelectElement>('#ref-format')!;
+    const onlySaved = root.querySelector<HTMLInputElement>('#ref-saved')!;
+    const count = root.querySelector<HTMLElement>('#ref-count')!;
+    const empty = root.querySelector<HTMLElement>('#ref-empty')!;
+    const storage = root.querySelector<HTMLElement>('#ref-storage')!;
+    const groups = [...root.querySelectorAll<HTMLElement>('.ref-group')].map(section => ({
+      section,
+      entries: [...section.querySelectorAll('li')].map(row => {
+        const url = row.querySelector('a')!.getAttribute('href')!;
+        const text = [section.querySelector('h2')!.textContent, row.dataset.kind, url,
+          row.querySelector('h3')!.textContent, row.querySelector('p')!.textContent].join(' ').toLowerCase();
+        return { row, url, text, button: row.querySelector('button')! };
+      }),
+    }));
+    const all = groups.flatMap(group => group.entries);
+    const saved = new Set<string>();
+    const warn = () => { storage.textContent = 'Browser storage unavailable. Changes last only on this page.'; };
+    try {
+      const previous: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+      if (Array.isArray(previous)) {
+        for (const {url} of all) if (previous.includes(url)) saved.add(url);
+      }
+    } catch { warn(); }
+
+    function filter() {
+      const words = query.value.toLowerCase().trim().split(/\s+/);
+      let shown = 0;
+      for (const {section,entries} of groups) {
+        const inTopic = !topic.value || section.id === 'ref-' + topic.value;
+        const before = shown;
+        for (const {row,url,text,button} of entries) {
+          const picked = saved.has(url);
+          button.setAttribute('aria-pressed',String(picked));
+          button.textContent = picked ? 'Saved' : 'Save';
+          row.hidden = !inTopic || (!!format.value && row.dataset.kind !== format.value)
+            || (onlySaved.checked && !picked) || !words.every(word => text.includes(word));
+          if (!row.hidden) shown++;
+        }
+        section.hidden = before === shown;
+      }
+      root.querySelector('#ref-size')!.textContent = String(saved.size);
+      count.textContent = shown + ' of ' + all.length + ' sources · ' + saved.size + ' saved';
+      empty.hidden = shown > 0;
+      empty.querySelector('p')!.textContent = onlySaved.checked && !saved.size
+        ? 'Your reading list is empty. Show all sources and select Save beside an entry.'
+        : 'No sources match these filters. Try a shorter search or choose a different topic.';
+    }
+    for (const {button,url,row} of all) {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        if (saved.has(url)) saved.delete(url);
+        else saved.add(url);
+        try { localStorage.setItem(key,JSON.stringify([...saved])); } catch { warn(); }
+        filter();
+        if (row.hidden) (all.find(item => !item.row.hidden)?.button ?? onlySaved).focus();
+      });
+    }
+    query.addEventListener('input',filter);
+    for (const el of [format,topic,onlySaved]) el.addEventListener('change',filter);
+    for (const clear of root.querySelectorAll('.ref-clear')) clear.addEventListener('click',() => {
+      query.value = topic.value = format.value = '';
+      onlySaved.checked = false;
+      filter();
+      query.focus();
+    });
+    for (const el of root.querySelectorAll<HTMLElement>('#ref-controls,.ref-top')) el.hidden = false;
+    filter();
+  }
+  const refRoot = document.getElementById('kali-refs');
+  if (refRoot) setupReferences(refRoot);
+</script>

@@ -1,0 +1,19 @@
+<p>In <a href="../practical-labs/#lab-script">Lab 14</a> you passed a name to a short greeting script. Now you will ask for the name, handle missing input and use the same decision-making skills to check a backup. Each example is independent.</p>
+<h2 id="bash-start">From a prompt to a script</h2>
+<p>A terminal is the window where you type. A shell reads the commands you enter and starts programs. A script stores those commands in a text file so you can repeat a task in the same order.</p>
+<p>Kali often opens Zsh at the prompt. Bash and Zsh share many commands, but they have different rules for arrays and word splitting. You can stay in Zsh and use <code>bash greeting.sh</code> to ask Bash to read the file. The examples below use Bash features, so avoid running them with <code>sh</code>.</p>
+<p>The first line, <code>#!/usr/bin/env bash</code>, is the <strong>shebang</strong>. When you launch an executable script directly, Linux uses that line to start <code>env</code>, which finds Bash on your command search path. Passing the file to Bash explicitly only requires a readable script. Leave its permissions unchanged.</p>
+<h3>How to run each example</h3>
+<ol>
+  <li>Download the file inside Kali or copy its source into a new plain-text file with the exact name shown. Save with Linux line endings (LF). Read the file before running it.</li>
+  <li>In Thunar, open the folder that contains the file and choose <strong>Open Terminal Here</strong> from the folder’s context menu. Use <code>pwd</code> and <code>ls</code> to confirm the location and filename.</li>
+  <li>Use the two commands under <strong>Run in Kali</strong>. The first uses <code>bash -n</code> to check syntax. It normally prints nothing on success. <code>&amp;&amp;</code> runs the next command only if the check succeeds. A syntax check cannot tell you whether the script does the right thing.</li>
+</ol>
+<p><strong>Use a regular account.</strong> Run each file in its own Bash process as shown. Do not paste the script body at your prompt or use <code>source</code>. An <code>exit</code> in a sourced file can close your current shell. This page displays code and checks quiz answers. It never runs shell commands.</p>
+<details id="bash-basics">
+  <summary>Read the syntax before you start</summary>
+  <p><code>name=Alex</code> assigns a value. Spaces around the equals sign turn the expression into separate words. <code>$name</code> expands to the stored value.</p>
+  <p>Single quotes keep the enclosed text literal. Double quotes allow expansion while keeping a value such as <code>Alex Lee</code> together. In <code>printf '%s\n' "$name"</code>, the fixed format prints one string followed by a newline. A percent sign inside the name remains ordinary text.</p>
+  <p>Each command returns a numeric exit status. Zero normally means success. <code>if</code> chooses its first branch when the tested command succeeds. <code>!</code> reverses the test. <code>|| exit 1</code> stops a script if the previous step fails. <code>&gt;&amp;2</code> sends a message to the standard error stream so it stays separate from normal output.</p>
+  <p>Run <code>printf '%s\n' "$?"</code> immediately after a script to see its status. Even an extra <code>ls</code> replaces that value. A nonzero status can carry useful information, as you will see in the log exercise.</p>
+</details>

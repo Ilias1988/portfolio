@@ -1,0 +1,231 @@
+<div id="net-lab">
+<nav aria-label="Chapter activities">
+  <a href="#osi">OSI layers</a><a href="#subnet">IPv4 calculator</a><a href="#challenges">Practice</a><a href="#assessment">Quiz</a>
+</nav>
+<noscript>Enable JavaScript for the layer explorer, calculator, practice and quiz. You can still follow the worked examples below.</noscript>
+
+<h2>Understanding network communication</h2>
+<p>Imagine two virtual machines on the same virtual switch. Your Kali guest uses <code>192.168.1.25/24</code>. A second guest serves a practice page at <code>192.168.1.70</code>. How does Kali decide whether to send the request directly to its neighbor or through a router?</p>
+<p>Start with the <a href="../networking/">interface and routing concepts from Chapter 11</a>. To see the addresses and routes on your own Kali system, you can run these read-only commands in a terminal.</p>
+<pre><code>ip -4 address show
+ip -4 route show</code></pre>
+<p>Look for an <code>inet</code> line with a slash and a number. Then find the matching network in the route list. A route marked <code>scope link</code> normally means the guest can reach that network directly. A line starting with <code>default via</code> names a gateway for destinations without a more specific route. Your values may differ from the examples. Leave your settings unchanged.</p>
+
+<h2>What is the OSI model?</h2>
+<p>The Open Systems Interconnection (OSI) model separates communication into seven jobs. If the guest loses its virtual cable, changing the page address will do little good. If the server returns a “page missing” message, several lower layers have already worked. Use the layers to decide what evidence to look for next.</p>
+
+<h2 id="osi">The seven OSI layers</h2>
+<p>Start at layer 3 to see where the prefix matters. Follow a request down the stack to the link, then back up on the receiving guest. Real protocols can span several layers. The examples describe functions and only approximate where software implements them.</p>
+<div class="stack">
+  <div class="layers" role="group" aria-label="Choose an OSI layer">
+    <button type="button" aria-pressed="false"><span>7</span> Application</button>
+    <button type="button" aria-pressed="false"><span>6</span> Presentation</button>
+    <button type="button" aria-pressed="false"><span>5</span> Session</button>
+    <button type="button" aria-pressed="false"><span>4</span> Transport</button>
+    <button type="button" aria-pressed="true"><span>3</span> Network</button>
+    <button type="button" aria-pressed="false"><span>2</span> Data Link</button>
+    <button type="button" aria-pressed="false"><span>1</span> Physical</button>
+  </div>
+  <div id="layer-info" aria-live="polite" aria-atomic="true">
+    <h3></h3><p></p>
+    <dl>
+      <dt>Technologies</dt><dd></dd>
+      <dt>Data unit</dt><dd></dd>
+      <dt>Example</dt><dd></dd>
+      <dt>What to check</dt><dd></dd>
+      <dt>Adjacent layers</dt><dd></dd>
+    </dl>
+  </div>
+</div>
+
+<h3>OSI vs TCP/IP</h3>
+<p>Linux uses the Internet protocol suite, commonly called TCP/IP after the Transmission Control Protocol and Internet Protocol. The four-layer model groups the same jobs more broadly.</p>
+<ul>
+  <li><strong>Application (7–5)</strong> covers the request, its representation and the conversation around it.</li>
+  <li><strong>Transport (4)</strong> carries data between applications using ports.</li>
+  <li><strong>Internet (3)</strong> delivers IP packets across networks.</li>
+  <li><strong>Link (2–1)</strong> moves data to the next device on a particular link.</li>
+</ul>
+<h3>Data encapsulation and decapsulation</h3>
+<p>A browser can request a page using the Hypertext Transfer Protocol (HTTP). For a small HTTP/1.1 request over TCP on Ethernet, each lower layer adds information around the data it receives. This is <strong>encapsulation</strong>. Here one request fits in a single segment.</p>
+<figure>
+  <div class="packet">Ethernet frame
+    <div>IP packet
+      <div>TCP segment
+        <div>HTTP request</div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Read from the center outward to send. At the destination, Ethernet passes the packet to IP, IP passes the segment to TCP, and TCP delivers ordered bytes to the server. Removing each wrapper is decapsulation.</figcaption>
+</figure>
+<p>If a router sits between the guests, it removes the incoming link frame and builds a new one for the next link. The destination Ethernet address can change while the destination IP address stays the same.</p>
+
+<h2>IPv4 address structure</h2>
+<p>Internet Protocol version 4 (IPv4) uses 32 binary digits, or bits. Dots separate four groups of eight bits called octets. Each octet has 256 possible values, from 0 to 255. The address identifies an interface in this example. The prefix tells you how much of the address identifies its network.</p>
+<h3>Binary and decimal representation</h3>
+<p>Read one octet from left to right. The positions are worth <code>128 64 32 16 8 4 2 1</code>. Add only the positions containing a 1. For the last octet of the Kali guest, <code>00011001</code> gives 16 + 8 + 1 = 25. Eight ones add up to 255.</p>
+<h3>Understanding CIDR notation</h3>
+<p>Classless Inter-Domain Routing (CIDR) writes the number of fixed bits after a slash. A <code>/24</code> fixes the first three octets and leaves eight host bits. A <code>/26</code> fixes two more bits, leaving six. Increasing the prefix by one halves the number of addresses.</p>
+<h3>Network masks</h3>
+<p>A subnet mask puts a 1 in every network position and a 0 in every host position. For <code>/26</code>, the final octet is <code>11000000</code>, or 192. The mask is <code>255.255.255.192</code>. The wildcard mask flips every bit, giving <code>0.0.0.63</code>.</p>
+
+<h2 id="subnet">IPv4 subnet calculator</h2>
+<p>Change the prefix from 24 to 26. Watch the boundary move in the last octet. Does the practice server at <code>192.168.1.70</code> still fit? All calculations happen in this tab. The calculator never sends or saves your input.</p>
+<fieldset id="ip-calc">
+  <legend>Address and prefix</legend>
+  <div class="presets" role="group" aria-label="Load an example">
+    <button type="button" data-ip="192.168.1.25/24">Guest /24</button>
+    <button type="button" data-ip="192.168.1.70/26">Server /26</button>
+    <button type="button" data-ip="192.0.2.11/31">Link /31</button>
+    <button type="button" data-ip="203.0.113.8/32">Host /32</button>
+    <button type="button" data-ip="0.0.0.0/0">Default /0</button>
+  </div>
+  <div class="inputs">
+    <label>IPv4 address<input id="ip-input" type="text" value="192.168.1.25" autocomplete="off" spellcheck="false" aria-describedby="ip-error"></label>
+    <label>CIDR prefix<input id="prefix-input" type="text" inputmode="numeric" value="24" autocomplete="off" aria-describedby="ip-error"></label>
+  </div>
+  <div id="ip-error" role="alert"></div>
+  <label class="slider"><span>/0</span><input type="range" min="0" max="32" value="24" aria-label="Adjust prefix length"><span>/32</span></label>
+  <div id="ip-results">
+    <h3>Binary IP address</h3>
+    <div class="bits" role="group" aria-label="IPv4 octets"></div>
+    <div class="key"><span class="network"></span><span class="host"></span></div>
+    <p id="ip-summary" role="status" aria-atomic="true"></p>
+    <dl class="answers">
+      <div><dt>IP address / prefix</dt><dd data-value="input"></dd></div>
+      <div><dt>Network address</dt><dd data-value="network"></dd></div>
+      <div><dt>Subnet mask</dt><dd data-value="mask"></dd></div>
+      <div><dt>Wildcard mask</dt><dd data-value="wildcard"></dd></div>
+      <div><dt>Broadcast address</dt><dd data-value="broadcast"></dd></div>
+      <div><dt>End of block</dt><dd data-value="end"></dd></div>
+      <div><dt>First usable host</dt><dd data-value="first"></dd></div>
+      <div><dt>Last usable host</dt><dd data-value="last"></dd></div>
+      <div><dt>Total addresses</dt><dd data-value="total"></dd></div>
+      <div><dt>Usable hosts</dt><dd data-value="hosts"></dd></div>
+    </dl>
+    <p id="ip-class"></p><p id="ip-note"></p>
+  </div>
+</fieldset>
+<h3>Network address</h3>
+<p>Keep the network bits and clear every host bit to zero. This operation is called a bitwise AND with the subnet mask. For <code>192.168.1.70/26</code>, the last octet is <code>01000110</code>. Keep the first two bits, <code>01</code>, and clear the remaining six. The result is <code>01000000</code>, so the network starts at <code>192.168.1.64</code>.</p>
+<h3>Broadcast address</h3>
+<p>Set the six host bits to one instead. The last octet becomes <code>01111111</code>, or 127. On a conventional broadcast subnet, <code>192.168.1.127</code> addresses the whole subnet. Keep it free when assigning individual addresses.</p>
+<h3>Usable host addresses</h3>
+<p>Six variable bits give 2<sup>6</sup> = 64 addresses. Excluding the network and broadcast leaves 62 host positions, from <code>192.168.1.65</code> through <code>192.168.1.126</code>. A gateway normally takes one of these positions. Actual availability also depends on reservations and existing assignments.</p>
+<ul>
+  <li><strong>/31</strong> lets both addresses identify endpoints on a point-to-point link under RFC 3021. There is no separate subnet broadcast.</li>
+  <li><strong>/32</strong> matches exactly one address. A host route uses this length to select one destination.</li>
+  <li><strong>/0</strong> matches every IPv4 address. A default route covers all 4,294,967,296 values, including special ranges. There is no single pool of assignable hosts.</li>
+</ul>
+<h3>Private IPv4 address ranges</h3>
+<p>RFC 1918 reserves <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code> for private networks. The middle block runs from <code>172.16.0.0</code> through <code>172.31.255.255</code>. Two isolated labs can reuse these addresses. Connecting the labs may expose overlaps.</p>
+<h3>Special address ranges</h3>
+<p>Loopback (<code>127.0.0.0/8</code>) stays on the machine. Link-local addresses (<code>169.254.0.0/16</code>) stay on one link. Providers may use shared space (<code>100.64.0.0/10</code>). Documentation uses <code>192.0.2.0/24</code>, <code>198.51.100.0/24</code> and <code>203.0.113.0/24</code>. A public address alone tells you nothing about current reachability.</p>
+
+<h2>Subnetting examples</h2>
+<p>Return to the two guests. Assume ordinary connected routes and no extra routes. Compare their addresses using the same prefix on both machines.</p>
+<ol>
+  <li><strong>One /24.</strong> Both .25 and .70 share the first 24 bits. They fall within the host range .1–.254. Kali can look up the server’s Ethernet address directly on the shared link.</li>
+  <li><strong>Four /26 blocks.</strong> Each block contains 64 addresses, starting at .0, .64, .128 or .192. The guest belongs to .0–.63 and the server to .64–.127. With these prefixes, Kali needs a route to the other block even though the virtual switch is unchanged.</li>
+  <li><strong>A small /30.</strong> For <code>10.0.0.9/30</code>, count in fours. The block starts at .8 and ends at .11. Only .9 and .10 remain for hosts.</li>
+</ol>
+<h3>Common networking mistakes</h3>
+<ul>
+  <li>Compare the prefix on both guests. If only one uses /26, they can disagree about whether the other is local.</li>
+  <li>Calculate the boundary before rejecting an address ending in .0 or .255. In <code>10.0.0.0/23</code>, both <code>10.0.0.255</code> and <code>10.0.1.0</code> are host positions.</li>
+  <li>Check the route table for the gateway. The first usable address is a convention some administrators choose. The mask cannot tell you which address they chose.</li>
+</ul>
+
+<h2 id="challenges">Guided subnetting challenges</h2>
+<p>Try each problem on paper first. Use the <a href="#subnet">calculator</a> to check your method, or open a hint if you get stuck.</p>
+<form id="subnet-practice" autocomplete="off">
+  <fieldset>
+    <legend>Practice at your own pace</legend>
+    <label>Challenge<select></select></label>
+    <p id="task"></p>
+    <details><summary>Show a hint</summary><p></p></details>
+    <label>Your answer<input type="text" aria-describedby="task" spellcheck="false" required></label>
+    <div class="actions">
+      <button>Check answer</button><button type="button" class="secondary">Next challenge</button>
+      <button type="reset" class="secondary">Reset practice</button>
+    </div>
+    <p role="status"></p><progress aria-label="Challenges solved" value="0"></progress>
+  </fieldset>
+</form>
+<h2 id="assessment">Knowledge assessment</h2>
+<p>Choose one answer per question. You can retry the quiz as often as you like. Use the completion button below the references to save your chapter progress separately.</p>
+<form id="subnet-quiz" autocomplete="off">
+  <button>Check answers</button> <button class="secondary" type="reset">Retry</button>
+  <p role="status" tabindex="-1"></p>
+</form>
+
+<h2>Official references</h2>
+<ul>
+  <li><a href="https://www.itu.int/rec/T-REC-X.200-199407-I/en">ITU-T X.200</a> defines the OSI model. Compare it with the Internet layers in <a href="https://www.rfc-editor.org/rfc/rfc1122.html#section-1.1.3">RFC 1122, section 1.1.3</a>.</li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1">RFC 4632</a> explains prefix notation. <a href="https://www.rfc-editor.org/rfc/rfc3021.html#section-2.1">RFC 3021</a> covers /31 point-to-point links.</li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc1918.html#section-3">RFC 1918</a> lists private blocks. Consult the <a href="https://www.iana.org/assignments/iana-ipv4-special-registry/">IANA IPv4 registry</a> for special assignments.</li>
+  <li>The Linux manual pages for <a href="https://man7.org/linux/man-pages/man8/ip-address.8.html">ip-address</a> and <a href="https://man7.org/linux/man-pages/man8/ip-route.8.html">ip-route</a> explain the fields you saw at the start of the lesson.</li>
+</ul>
+</div>
+<style>
+#net-lab { --sky:#a5cfff; --edge:#355266; --ink:#091620; --soft:#b6cadd; }
+#net-lab :is(nav,.presets,.actions,.key) { display:flex; flex-wrap:wrap; gap:9px; }
+#net-lab nav { gap:8px 20px; font-size:.9rem; }
+#net-lab :is(fieldset, .stack) { line-height:1.55; }
+#net-lab legend { max-width:100%; padding:0 6px; font-weight:600; }
+#net-lab button { font:600 .88rem/1.35 var(--font-sans); min-height:42px; }
+#net-lab :is(.secondary, .presets button, .layers button[aria-pressed=false]) { background:#182f40; color:#e8f4ff; border:1px solid var(--edge); }
+#net-lab button:hover { box-shadow:inset 0 0 0 2px var(--sky); }
+#net-lab .stack { display:grid; grid-template-columns: minmax(155px,30%) 1fr; gap:18px; align-items:start; }
+#net-lab .layers { display:grid; gap:7px; }
+#net-lab .layers button { display:flex; align-items:center; gap:12px; text-align:left; padding:9px; box-shadow:0 3px #294555; }
+#net-lab .layers span { font:600 1rem var(--font-mono); border-right:1px solid currentColor; padding:3px 10px 3px 2px; }
+#net-lab .layers button[aria-pressed=false] span { color:var(--sky); }
+#net-lab .layers button[aria-pressed=false]:hover { border-color:var(--teal); }
+#net-lab #layer-info { background:#101d28; border-radius:12px; padding:18px; border-top:3px solid var(--teal); }
+#net-lab :is(#layer-info,fieldset) h3 { margin:0 0 10px; }
+#net-lab #layer-info h3, #ip-class { color:var(--teal); }
+#net-lab :is(#layer-info,fieldset) p { margin:12px 0; }
+#net-lab dt { font-weight:600; font-size:.84rem; color:var(--soft); }
+#layer-info dd { margin:1px 0 9px; font-size:.94rem; }
+#net-lab .packet, #net-lab .packet div { padding:7px 14px 14px; border:1px solid #5486a5; border-radius:9px; background:#0e2230; color:var(--sky); font:500 .9rem/2 var(--font-mono); }
+#net-lab .packet div { background:#468aba1c; }
+#net-lab .packet div div div { text-align:center; background:var(--teal); color:var(--ink); padding:6px; }
+#net-lab figcaption { color:var(--soft); font-size:.92rem; }
+#net-lab input[type=text] { display:block; font:1rem/1.5 var(--font-mono); background:var(--ink); color:white; padding:9px; border:1px solid #64869a; border-radius:6px; width:100%; }
+#net-lab input[aria-invalid=true] { border-color:#ffbd91; }
+#net-lab #ip-error { color:#ffca9b; }
+#net-lab .inputs { display:grid; grid-template-columns:minmax(0,2fr) minmax(116px,1fr); gap:12px; margin-top:12px; }
+#net-lab .slider { display:flex; align-items:center; gap:10px; color:var(--soft); font-family:var(--font-mono); margin:0 0 18px; }
+#net-lab .slider input { min-width:0; flex:1; height:36px; cursor:pointer; }
+#net-lab .presets button { font-size:.8rem; padding:6px 9px; }
+#net-lab .bits, #net-lab .answers { display:grid; gap:8px; grid-template-columns:repeat(4,1fr); }
+#net-lab .bits>div { text-align:center; background:var(--ink); padding:10px 0; border-radius:8px; font:600 1rem/1.8 var(--font-mono); }
+#net-lab .bits strong { display:block; font:500 .9rem/1.5 var(--font-mono); margin-bottom:6px; }
+#net-lab .network { color:var(--teal); background:#17403e; border-bottom:2px solid; }
+#net-lab .host { color:var(--sky); background:#1b324d; border-bottom:2px dotted; }
+#net-lab .key { margin:12px 0; font-size:.87rem; }
+#net-lab .key span { padding:3px 7px; }
+#net-lab .answers { grid-template-columns:repeat(2,1fr); gap:0 16px; }
+#net-lab .answers div { border-top:1px solid var(--edge); padding:10px 0; }
+#net-lab .answers dd { font:500 1rem/1.6 var(--font-mono); }
+#net-lab #ip-note { font-size:.93rem; color:var(--soft); }
+#net-lab details { color:var(--teal); }
+#net-lab #subnet-quiz label { padding:6px; cursor:pointer; }
+#net-lab #subnet-quiz label:has(:checked) { background:#1a3b46; border-radius:6px; }
+#net-lab #subnet-quiz fieldset p { color:var(--sky); }
+#net-lab p:empty { margin:0; }
+#net-lab [role=status] { scroll-margin-block:100px; }
+@media (max-width:620px), (min-width:801px) and (max-width:860px) {
+  #net-lab .stack, #net-lab .inputs { grid-template-columns:1fr; gap:6px; }
+  #net-lab .bits { grid-template-columns:repeat(2,1fr); }
+  #net-lab .layers { gap:4px; margin-bottom:12px; }
+  #net-lab .layers button { padding:5px 12px; }
+  #net-lab .inputs label { margin:3px 0; }
+  #net-lab .packet, #net-lab .packet div { padding:5px 8px 8px; }
+}
+@media (max-width:450px) {
+  #net-lab .answers { grid-template-columns:1fr; }
+  #net-lab .answers div { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
+}
+</style>

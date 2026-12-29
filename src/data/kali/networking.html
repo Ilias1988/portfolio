@@ -1,0 +1,100 @@
+<h2>Why can Windows get online while Kali cannot?</h2>
+<p>In the <a href="../package-management/">package lesson</a>, APT needed a working connection to refresh its index. Suppose your host browser works but the guest reports a temporary failure resolving a repository name. Before changing repositories, find out which part of the guest connection is missing.</p>
+<p>All diagrams, addresses and incidents here are simulated. The page never inspects your computer or sends network probes. The optional commands below run only if you enter them in your own Kali guest.</p>
+<h2 id="packet-path">Follow the packet</h2>
+<p>Select a mode and a point on the path. In this model, the destination is outside the guest network. The diagram shows the available path, not proof of a successful connection.</p>
+<fieldset id="net-path"><legend>Virtual network diagram</legend>
+<label>VM network mode<select><option>NAT</option><option>Host-only</option><option>Disconnected</option></select></label>
+<div class="net-line"><button type="button">Kali VM</button><span aria-hidden="true">→</span><button type="button">Virtual NIC</button><span aria-hidden="true">→</span><button type="button">Gateway</button><span aria-hidden="true">→</span><button type="button">Internet</button></div>
+<p role="status"></p></fieldset>
+<p>A network interface is a connection point. The guest usually sees virtual Ethernet even if the host uses Wi-Fi. A MAC address identifies an interface on its local link. An IP address supports routing between networks. The VM can have a different MAC and IP from the host.</p>
+<p>With network address translation (NAT), the virtualization software translates outbound connections. The guest can often reach other networks, so NAT is not isolation. Host-only normally connects the host and participating guests without an internet path. A disconnected adapter has no network link. Check all adapters before assuming a VM is offline.</p>
+<h2>Read a local interface</h2>
+<pre><code>ip -brief address
+ip route show
+ip -6 route show
+nmcli device status</code></pre>
+<p>These commands display local state. Interface names vary. A typical guest might use <code>eth0</code> or <code>enp0s3</code>. The following example is illustrative, not a required configuration.</p>
+<fieldset id="net-info"><legend>Interface explorer</legend>
+<samp>lo     UNKNOWN  127.0.0.1/8  ::1/128
+enp0s3 UP       10.0.2.15/24  fe80::15/64
+default via 10.0.2.2 dev enp0s3</samp>
+<label>Explain a field<select><option>lo / UNKNOWN</option><option>enp0s3 / UP</option><option>10.0.2.15</option><option>/24</option><option>fe80::15</option><option>default via 10.0.2.2</option></select></label><p role="status"></p></fieldset>
+<h3>Addresses, prefixes and gateways</h3>
+<p>IPv4 uses 32 bits. A /24 prefix reserves the first 24 bits for the network and corresponds to 255.255.255.0. In this example, 10.0.2.15 and 10.0.2.2 share the network 10.0.2.0/24. A destination outside that prefix normally goes to the default gateway unless a more specific route applies.</p>
+<p>IPv6 uses 128 bits. A double colon compresses a run of zero groups. An address starting in <code>fe80::/10</code> is link-local; seeing one does not establish global IPv6 connectivity. IPv4 and IPv6 have separate routing tables.</p>
+<p>The private IPv4 ranges are <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code>. A public address can be globally routable, but firewall rules may still restrict traffic. An address outside the private ranges is not necessarily public: loopback, link-local and documentation ranges have special uses.</p>
+<h3>Where do these settings come from?</h3>
+<p>The Dynamic Host Configuration Protocol (DHCP) can supply an Internet Protocol version 4 (IPv4) address, prefix, gateway and DNS servers. The Domain Name System (DNS) helps translate names into addresses. NetworkManager manages connection profiles and exposes their state through <code>nmcli</code>. A working address lease does not guarantee that the DNS resolver responds.</p>
+<pre><code>nmcli connection show --active
+nmcli device show</code></pre>
+<p>Look for the active device, address, gateway and DNS settings. Keep internal addresses and connection names out of public screenshots. Do not replace working settings with the sample addresses.</p>
+<h2>Test the smallest possible path</h2>
+<pre><code>ping -c 3 127.0.0.1</code></pre>
+<p>This sends three echo requests to the guest itself. A reply checks local IPv4 loopback, not internet access. Inside Kali, localhost refers to Kali, not the Windows host. IPv6 loopback is <code>::1</code>.</p>
+<figure class="wp-block-table"><table><thead><tr><th>Protocol</th><th>What it provides</th><th>What it does not prove</th></tr></thead><tbody><tr><td>ICMP</td><td>Control messages including echo replies</td><td>Application availability</td></tr><tr><td>TCP</td><td>Reliable ordered byte stream</td><td>That an application accepted a request</td></tr><tr><td>UDP</td><td>Individual datagrams without built-in delivery guarantees</td><td>That a missing response means the network is down</td></tr></tbody></table></figure>
+<p>A firewall can permit one type of traffic while blocking another. Do not disable it just because one check failed. Compare the symptom with the policy and local configuration.</p>
+<h2 id="diagnosis">Connectivity troubleshooting simulator</h2>
+<fieldset id="net-cases"><legend>Choose the next check, not a guessed fix</legend>
+<label>Scenario<select><option>Offline after first boot</option><option>No IPv4 lease</option><option>Local network only</option><option>Repository name fails</option></select></label>
+<samp></samp><label>Next check<select><option value="">Select a check</option><option>Review virtual cable and adapter mode</option><option>Review DHCP lease and address assignment</option><option>Review the default route and intended network mode</option><option>Review the configured DNS resolver</option></select></label>
+<button type="button">Check decision</button> <button type="button">Reset cases</button><p role="status"></p><progress max="4" value="0" aria-label="Cases solved"></progress></fieldset>
+<h2>Classify the address</h2>
+<fieldset id="net-ip"><legend>Identify six address examples</legend><samp></samp><div></div><p role="status"></p><button type="button">Restart address practice</button></fieldset>
+<h2>Knowledge check</h2><form id="net-quiz"></form>
+<p>References: <a href="https://networkmanager.dev/docs/api/latest/nmcli.html">NetworkManager manual</a> · <a href="https://www.rfc-editor.org/rfc/rfc1918">Private IPv4 ranges</a> · <a href="https://www.rfc-editor.org/rfc/rfc4291">IPv6 addressing</a> · <a href="../linux-commands/">Local command reference</a>.</p>
+<style>
+.kc [id^=net-] samp{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#07131d;color:#b3f4ec;padding:14px;border-radius:8px}
+.net-line{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:18px 0}
+.kc [id^=net-] button{margin:4px 2px}.kc .net-line button[aria-pressed=false]{background:#243e51;color:#ecf9ff}.kc .net-line button[data-off=true]{border:2px dashed #ffb992}
+.kc [id^=net-] [role=status]{margin:14px 0}.kc #net-quiz legend{max-width:100%}
+@media(max-width:660px){.net-line{flex-direction:column}.net-line span{transform:rotate(90deg)}.net-line button{width:100%}}
+</style>
+<script>
+(()=>{
+ const get=name=>document.getElementById('net-'+name);
+ const path=get('path'),nodes=[...path.querySelectorAll('button')];
+ const modes=['NAT: outbound path available.','Host-only: path ends at the host network.','Disconnected: no link beyond the guest.'];
+ const tips=['The guest selects a route for the destination.','The virtual adapter connects Kali to the selected virtual network.','The virtual gateway forwards traffic using the NAT service.','The host still needs a working upstream connection.'];
+ function show(index){
+  const mode=path.querySelector('select').selectedIndex,last=[3,2,0][mode];
+  nodes[2].textContent=mode===1?'Host network':'Gateway';
+  nodes.forEach((button,i)=>{button.dataset.off=String(i>last);button.setAttribute('aria-pressed',String(i===index));button.setAttribute('aria-label',button.textContent+(i>last?' unavailable':''))});
+  const detail=index>last?'This step is unavailable in the selected mode.':mode===1&&index===2?'The host can communicate with the guest without providing a default internet route.':tips[index];
+  path.querySelector('p').textContent=modes[mode]+' '+detail;
+ }
+ nodes.forEach((b,i)=>b.onclick=()=>show(i));path.onchange=()=>show(0);show(0);
+ const info=get('info');
+ const fields=['Loopback stays inside the guest. UNKNOWN can be normal because there is no physical carrier.','The virtual Ethernet interface is up. This alone does not confirm a route or DNS.','A private IPv4 address assigned to this guest. It is not the public address seen outside NAT.','The first 24 bits form the network prefix. Here the network is 10.0.2.0/24.','This IPv6 address works on the local link. It is not a global address.','For IPv4 destinations without a more specific route, send traffic to 10.0.2.2 through enp0s3.'];
+ info.onchange=()=>info.querySelector('p').textContent=fields[info.querySelector('select').selectedIndex];info.onchange();
+ const cases=get('cases'),[scenario,answer]=cases.querySelectorAll('select'),[check,reset]=cases.querySelectorAll('button'),solved=new Set();
+ const records=[
+  ['VM: network cable disconnected\nLoopback: responding','Check whether offline mode was intentional. Only reconnect if the exercise needs it.'],
+  ['Link: up · IPv4 automatic\nAddress: 169.254.12.3/16 · expected DHCP lease missing','An IPv4 link-local address does not replace the expected DHCP lease.'],
+  ['Address: 10.0.2.15/24 · local service reachable\nIPv4 default route: absent · updates requested','A host-only profile may deliberately omit an internet route. Check the intended mode first.'],
+  ['Link and route: present · approved IP service reachable\nName lookup: temporary failure','Check resolver settings and status before changing repository configuration.']
+ ];
+ function progress(){cases.querySelector('progress').value=solved.size}
+ function load(){answer.selectedIndex=0;cases.querySelector('samp').textContent=records[scenario.selectedIndex][0];cases.querySelector('p').textContent=`${solved.size}/4 cases solved.`;progress()}
+ scenario.onchange=load;answer.onchange=()=>cases.querySelector('p').textContent='';
+ check.onclick=()=>{const i=scenario.selectedIndex,ok=answer.selectedIndex===i+1;if(ok)solved.add(i);progress();cases.querySelector('p').textContent=ok?`Correct. ${records[i][1]} ${solved.size}/4 solved.`:'Try again. Start with the earliest missing requirement: link, address, route or name resolution.'};
+ reset.onclick=()=>{solved.clear();scenario.selectedIndex=0;load()};load();
+ const ip=get('ip'),examples=[['127.0.0.1','Loopback'],['172.20.8.4','Private IPv4'],['fe80::15','Link-local'],['192.0.2.80','Documentation'],['::1','Loopback'],['169.254.12.3','Link-local']];let step=0;
+ function draw(){ip.querySelector('samp').textContent=step===examples.length?'6/6 completed':`${step+1}/6: ${examples[step][0]}`;ip.querySelector('div').hidden=step===examples.length}
+ ip.querySelector('button').onclick=()=>{step=0;ip.querySelector('p').textContent='';draw()};
+ for(const label of new Set(examples.map(e=>e[1]))){const b=document.createElement('button');b.type='button';b.textContent=label;ip.querySelector('div').append(b);b.onclick=()=>{const [address,expected]=examples[step];if(label===expected){ip.querySelector('p').textContent=`Correct: ${address} is ${expected.toLowerCase()}.`;step++;draw()}else ip.querySelector('p').textContent='Try again. Remember that 192.0.2.0/24 is reserved for documentation.'}}
+ draw();
+ const quiz=get('quiz'),questions=[
+ ['Where does localhost point inside Kali?','The Windows host','The guest itself',1,'Loopback belongs to the guest.'],
+ ['What can supply an IPv4 lease?','DHCP','DNS',0,'DNS resolves names.'],
+ ['Which mask matches /24?','255.255.0.0','255.255.255.0',1,'Three groups of eight bits make 24.'],
+ ['Which provides an ordered byte stream?','TCP','UDP',0,'UDP sends datagrams.'],
+ ['Does NAT guarantee isolation?','No','Yes',0,'NAT normally permits outbound connections.']
+ ];
+ questions.forEach(([title,a,b],i)=>{const row=document.createElement('fieldset');row.innerHTML=`<legend>${i+1}. ${title}</legend><label><input required type="radio" name="net${i}" value="0"> ${a}</label><label><input type="radio" name="net${i}" value="1"> ${b}</label><p hidden></p>`;quiz.append(row)});
+ quiz.insertAdjacentHTML('beforeend','<button>Check answers</button> <button type="reset">Retry</button><p role="status"></p>');
+ const result=quiz.querySelector('[role=status]');
+ quiz.onchange=quiz.onreset=()=>{result.textContent='';quiz.querySelectorAll('fieldset p').forEach(p=>p.hidden=true)};
+ quiz.onsubmit=e=>{e.preventDefault();let n=0;quiz.querySelectorAll('fieldset').forEach((row,i)=>{const ok=Number(row.querySelector(':checked').value)===questions[i][3];if(ok)n++;const note=row.querySelector('p');note.hidden=false;note.textContent=(ok?'Correct. ':'Review. ')+questions[i][4]});result.textContent=`${n}/5 correct. Mark chapter completion separately.`};
+})();
+</script>

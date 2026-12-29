@@ -1,0 +1,13 @@
+<p>Start with the question you need to answer. For a Kali update, use Kali’s own instructions. For an unfamiliar command option, check the installed version first. For a networking rule, look up the relevant Request for Comments (RFC) and read the section that defines it.</p>
+<details id="manual-lookup">
+  <summary>Try a two-minute lookup · Which files does ls hide?</summary>
+  <p>Suppose you want to see hidden files without listing the current and parent directories. First, identify your copy of <code>ls</code>. The first line should give you the GNU Coreutils version.</p>
+  <pre><code>ls --version</code></pre>
+  <p>Ask that same program for its available options. Find <code>--all</code> and <code>--almost-all</code> in the output, then predict which option fits the task.</p>
+  <pre><code>ls --help</code></pre>
+  <p>Compare the two listings in the same folder. Both commands leave your files unchanged.</p>
+  <pre><code>ls -a
+ls -A</code></pre>
+  <p><strong>Check your answer.</strong> Uppercase <code>-A</code> lists hidden names such as <code>.bashrc</code> if present, but skips <code>.</code> and <code>..</code>. Lowercase <code>-a</code> includes both directory entries. Even in an empty folder you can see the difference.</p>
+  <p>For more detail, try <code>man 1 ls</code> for the user command or <code>info coreutils</code> for the full manual if these readers and documents are installed. Press <kbd>q</kbd> to quit the usual reader. You can also find <code>ls</code> in the GNU Coreutils command manuals below.</p>
+</details>

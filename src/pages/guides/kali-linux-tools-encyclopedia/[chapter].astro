@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import KaliSheets from '../../../components/KaliSheets.astro';
+import KaliBash from '../../../components/KaliBash.astro';
+import KaliShortcuts from '../../../components/KaliShortcuts.astro';
+import KaliReferences from '../../../components/KaliReferences.astro';
+import KaliFAQ from '../../../components/KaliFAQ.astro';
+import KaliRoadmap from '../../../components/KaliRoadmap.astro';
+import KaliLabs from '../../../components/KaliLabs.astro';
+import KaliTools from '../../../components/KaliTools.astro';
+import CommandReference from '../../../components/CommandReference.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import KaliCourse from '../../../components/KaliCourse.astro';
+import { chapters, base, assets, hubId } from '../../../data/kali/course';
+import '../../../styles/guides.css';
+export async function getStaticPaths(){
+  const published = await getCollection('guides', entry=>entry.id===hubId && !entry.data.draft);
+  return published.length ? chapters.map(chapter=>({params:{chapter:chapter.slug},props:{chapter}})) : [];
+}
+interface Props { chapter: typeof chapters[number] }
+const {chapter}:Props=Astro.props;
+const path=base+chapter.slug+'/';
+const site=Astro.site ?? new URL('https://ilias1988.me');
+const image=assets+'learning-hub.png';
+const imageAlt='Kali Linux Learning Hub with 20 chapters and 15 practical labs';
+const url=new URL(path,site).href;
+const courseUrl=new URL(base,site).href;
+const schema={
+  '@context':'https://schema.org','@type':'TechArticle',
+  headline:chapter.title,description:chapter.description,url,inLanguage:'en',
+  image:new URL(image,site).href,
+  author:{'@type':'Person',name:'Ilias Georgopoulos',url:site.href},
+  isPartOf:{'@type':'Course','@id':courseUrl,name:'Kali Linux Learning Hub'}
+};
+const breadcrumbs={
+  '@context':'https://schema.org','@type':'BreadcrumbList',
+  itemListElement:[
+    ['Home',site.href],['Guides',new URL('/guides/',site).href],
+    ['Kali Linux Learning Hub',courseUrl],[chapter.title,url]
+  ].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))
+};
+const pages=import.meta.glob('../../../data/kali/*.html',{eager:true,query:'?raw',import:'default'}) as Record<string,string>;
+const content=pages[`../../../data/kali/${chapter.slug}.html`];
+if (!content) throw new Error(`Missing chapter: ${chapter.slug}`);
+const html=chapter.step==='vm' ? content.replace('<!--PLANNER-->',()=>pages['../../../data/kali/planner.html']) + pages['../../../data/kali/checklist.html'] : content;
+---
+<BaseLayout title={`${chapter.title} | Ilias Georgopoulos`} description={chapter.description} canonicalPath={path} currentPath="/guides/" ogType="article" image={image}>
+  <Fragment slot="head">
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replace(/</g, '\\u003c')} />
+  </Fragment>
+  <article class="guide-article container">
+    <nav class="guide-breadcrumbs" aria-label="Breadcrumb"><a href="/guides/">Guides</a> / <a href={base}>Kali Linux</a> / {chapter.number}</nav>
+    <p class="guide-eyebrow">{chapter.minutes ? `Chapter ${chapter.number} · Beginner · ${chapter.minutes} min read` : 'Reference · 13'}</p>
+    <h1>{chapter.title}</h1><p class="guide-summary">{chapter.description}</p>
+    <KaliCourse current={chapter.slug}><div class="guide-prose" set:html={html}/>{chapter.slug==='linux-commands' && <CommandReference />}{chapter.slug==='tools' && <KaliTools />}{chapter.slug==='practical-labs' && <KaliLabs />}{chapter.slug==='30-day-roadmap' && <KaliRoadmap />}{chapter.slug==='troubleshooting' && <KaliFAQ />}{chapter.slug==='references' && <KaliReferences />}{chapter.slug==='keyboard-shortcuts' && <KaliShortcuts />}{chapter.slug==='bash-scripting' && <KaliBash />}{chapter.slug==='cheat-sheets' && <KaliSheets />}</KaliCourse>
+    <script>
+      if (document.getElementById('net-lab')) import('../../../data/kali/network-calculators');
+    </script>
+  </article>
+</BaseLayout>

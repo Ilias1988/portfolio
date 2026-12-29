@@ -1,0 +1,131 @@
+[
+  {
+    "id": "desktop",
+    "title": "Xfce desktop",
+    "mode": "profile",
+    "tip": "Open Settings → Keyboard → Application Shortcuts. These are common Xfce assignments. Kali profiles and custom launchers can replace them. Super is usually the Windows logo key.",
+    "sources": [{"url":"https://docs.xfce.org/xfce/xfwm4/keyboard_shortcuts","title":"Xfce bindings"}],
+    "items": [
+      {"id":"desktop-terminal","keys":"Ctrl+Alt+T","action":"Open the preferred terminal","note":"Check the application name in Help → About before using the terminal shortcuts below."},
+      {"id":"desktop-files","keys":"Super+E","action":"Open the file manager","note":"Look for a Thunar window inside Kali. If Windows Explorer opens, the host received the keys."},
+      {"id":"desktop-run","keys":"Alt+F2","action":"Open the run dialog","note":"Type thunar to locate the file manager. Press Esc to leave without launching it."},
+      {"id":"desktop-finder","keys":"Alt+F3","action":"Browse applications","note":"Search for Mousepad in the expanded Application Finder."},
+      {"id":"desktop-screen","keys":"Shift+Print Screen","action":"Capture a region","note":"Select a small area of the guest desktop. Check for private information before sharing."},
+      {"id":"desktop-task","keys":"Ctrl+Shift+Esc","action":"Open Task Manager","note":"Inspect memory use. On a Windows host this combination can open the host’s Task Manager instead."}
+    ]
+  },
+  {
+    "id": "terminal",
+    "title": "Terminal",
+    "mode": "default",
+    "tip": "The application shortcuts here apply to QTerminal on Linux and Xfce Terminal. Check the menu labels or shortcut preferences in your terminal. Ctrl+C is handled differently when a command is running.",
+    "sources": [{"url":"https://raw.githubusercontent.com/lxqt/qterminal/master/src/config.h","title":"QTerminal defaults"},{"url":"https://raw.githubusercontent.com/xfce-mirror/xfce4-terminal/master/terminal/terminal-window.c","title":"Xfce Terminal defaults"},{"url":"https://man7.org/linux/man-pages/man1/stty.1.html","title":"Terminal controls"}],
+    "items": [
+      {"id":"terminal-copy","keys":"Ctrl+Shift+C","action":"Copy selected output","note":"Select text first. The terminal puts the selection on the clipboard."},
+      {"id":"terminal-paste","keys":"Ctrl+Shift+V","action":"Paste clipboard text","note":"Check the text in an editor first. A pasted newline may run a command."},
+      {"id":"terminal-interrupt","keys":"Ctrl+C","action":"Interrupt a foreground command","note":"Try sleep 30 and press this once. The prompt should return early. Some programs handle the interrupt themselves."},
+      {"id":"terminal-tab","keys":"Ctrl+Shift+T","action":"Open a terminal tab","note":"The new shell has its own current directory and variables."},
+      {"id":"terminal-window","keys":"Ctrl+Shift+N","action":"Open a new terminal window","note":"Keep a second prompt visible while you compare two folders."},
+      {"id":"terminal-find","keys":"Ctrl+Shift+F","action":"Search terminal output","note":"Find a word in the text still held in the terminal’s scrollback buffer."}
+    ]
+  },
+  {
+    "id": "shell",
+    "title": "Bash & Zsh",
+    "mode": "default",
+    "tip": "Use the prompt in Emacs editing mode, with no full-screen program running. Bash uses Readline and Zsh uses the Zsh Line Editor. Vi mode and startup files can change these bindings.",
+    "sources": [{"url":"https://tiswww.case.edu/php/chet/bash/bashref.html","title":"Bash manual"},{"url":"https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html","title":"Zsh manual"}],
+    "items": [
+      {"id":"shell-begin","keys":"Ctrl+A","action":"Move to the beginning","note":"Jump before the first character of a single-line command."},
+      {"id":"shell-end","keys":"Ctrl+E","action":"Move to the end","note":"Jump past the last character to append an argument."},
+      {"id":"shell-back","keys":"Ctrl+B","action":"Move back one character","note":"Use repeated presses to position the cursor before a typo."},
+      {"id":"shell-forward","keys":"Ctrl+F","action":"Move forward one character","note":"Step over a character without changing the text."},
+      {"id":"shell-cut","keys":"Ctrl+K","action":"Cut to the end of the line","note":"Put the cursor before a word to cut it and the rest of the line."},
+      {"id":"shell-bash-cut","keys":"Ctrl+U","action":"Bash · Cut back to the start","note":"Text after the cursor stays in place. This is the Readline default."},
+      {"id":"shell-zsh-cut","keys":"Ctrl+U","action":"Zsh · Cut the entire line","note":"Even text to the right of the cursor disappears in the default Emacs keymap."},
+      {"id":"shell-yank","keys":"Ctrl+Y","action":"Restore the last cut","note":"Insert text from the shell’s cut history at the cursor. This is separate from the desktop clipboard."},
+      {"id":"shell-history","keys":"Ctrl+R","action":"Search command history backward","note":"Type part of a previous command. Press Ctrl+R again for an older match. Check it before pressing Enter."},
+      {"id":"shell-clear","keys":"Ctrl+L","action":"Redraw the prompt on a clear screen","note":"The command you are editing stays available. This does not erase command history."},
+      {"id":"shell-complete","keys":"Tab","action":"Complete a name or path","note":"Type ls /us and press Tab. A unique match can expand to /usr/. Zsh may also expand expressions."}
+    ]
+  },
+  {
+    "id": "thunar",
+    "title": "Thunar file manager",
+    "mode": "default",
+    "tip": "Focus a file manager window. If the menus are hidden, try the context menu or check the shortcuts in Thunar preferences. The examples use the standard Linux bindings.",
+    "sources": [{"url":"https://docs.xfce.org/xfce/thunar/the-file-manager-window","title":"Thunar guide"},{"url":"https://raw.githubusercontent.com/xfce-mirror/thunar/master/thunar/thunar-window.c","title":"Thunar defaults"}],
+    "items": [
+      {"id":"thunar-location","keys":"Ctrl+L","action":"Type a folder path","note":"Enter /usr/share and press Enter to browse that folder."},
+      {"id":"thunar-up","keys":"Alt+Up","action":"Open the parent folder","note":"From /usr/share this takes you to /usr, regardless of how you arrived."},
+      {"id":"thunar-home","keys":"Alt+Home","action":"Go to your home folder","note":"Return to your own files without typing your username."},
+      {"id":"thunar-hidden","keys":"Ctrl+H","action":"Toggle hidden files","note":"Look for names beginning with a dot. Press again to hide them."},
+      {"id":"thunar-search","keys":"Ctrl+F","action":"Search this folder","note":"Type a filename to search here and in subfolders. Start with a small folder."},
+      {"id":"thunar-tab","keys":"Ctrl+T","action":"Open a new tab","note":"Keep the original folder available while you navigate elsewhere."},
+      {"id":"thunar-window","keys":"Ctrl+N","action":"Open another window","note":"Place the two windows side by side to compare their contents."},
+      {"id":"thunar-details","keys":"Ctrl+2","action":"Use detailed list view","note":"Compare names, file sizes and modification dates in columns."},
+      {"id":"thunar-icons","keys":"Ctrl+1","action":"Use icon view","note":"Switch back to a grid of icons and previews."}
+    ]
+  },
+  {
+    "id": "windows",
+    "title": "Window management",
+    "mode": "profile",
+    "tip": "These examples use Xfce’s window manager, Xfwm4. Inspect Settings → Window Manager → Keyboard. The host may handle Alt+Tab before the guest sees it.",
+    "sources": [{"url":"https://docs.xfce.org/xfce/xfwm4/keyboard_shortcuts","title":"Xfce bindings"}],
+    "items": [
+      {"id":"windows-cycle","keys":"Alt+Tab","action":"Switch windows","note":"Hold Alt and tap Tab to cycle. Release Alt when the window you want is selected."},
+      {"id":"windows-move","keys":"Alt+F7","action":"Move a window","note":"Try an arrow key, then press Enter to finish or Esc to cancel."},
+      {"id":"windows-resize","keys":"Alt+F8","action":"Resize a window","note":"Try this with a resizable, unmaximized window. Use arrows to adjust its edges."},
+      {"id":"windows-minimize","keys":"Alt+F9","action":"Minimize a window","note":"Find it again on the panel. Its programs keep running."},
+      {"id":"windows-maximize","keys":"Alt+F10","action":"Toggle maximization","note":"Fill the available desktop area or restore the previous size."},
+      {"id":"windows-full","keys":"Alt+F11","action":"Toggle window full screen","note":"This changes the focused guest window. The virtual machine has its own full-screen controls."},
+      {"id":"windows-close","keys":"Alt+F4","action":"Request that a window close","note":"Save your work first and confirm which window has focus."}
+    ]
+  },
+  {
+    "id": "spaces",
+    "title": "Workspace navigation",
+    "mode": "profile",
+    "tip": "These examples follow Kali’s documented Xfce layout. Check Settings → Workspaces for the grid and Window Manager → Keyboard for your bindings. Start with two workspaces side by side.",
+    "sources": [{"url":"https://www.kali.org/blog/kali-linux-2021-4-release/","title":"Kali workspace tips"},{"url":"https://docs.xfce.org/xfce/xfwm4/keyboard_shortcuts","title":"Xfce bindings"}],
+    "items": [
+      {"id":"spaces-right","keys":"Ctrl+Alt+Right","action":"Switch one workspace right","note":"Watch the highlighted square in the workspace switcher. VMware may intercept this in full screen."},
+      {"id":"spaces-left","keys":"Ctrl+Alt+Left","action":"Switch one workspace left","note":"Return to the first workspace if it is immediately to the left."},
+      {"id":"spaces-move-right","keys":"Ctrl+Alt+Shift+Right","action":"Move the window one workspace right","note":"Focus a small window first. Check the adjacent workspace for it."},
+      {"id":"spaces-move-left","keys":"Ctrl+Alt+Shift+Left","action":"Move the window one workspace left","note":"Return the focused window to the neighboring workspace."},
+      {"id":"spaces-first","keys":"Ctrl+Alt+1","action":"Jump to workspace 1","note":"Use the number row. Check the active square on the panel."},
+      {"id":"spaces-second","keys":"Ctrl+Alt+2","action":"Jump to workspace 2","note":"The second workspace must exist. Use the panel switcher if the shortcut is unassigned."}
+    ]
+  },
+  {
+    "id": "vbox",
+    "title": "VirtualBox",
+    "mode": "profile",
+    "tip": "Host means the key shown at the bottom right of the VirtualBox virtual machine (VM) window. It is normally Right Ctrl on Windows and Linux or Left Command on macOS. Check Preferences → Input if it differs.",
+    "sources": [{"url":"https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html","title":"Host key"},{"url":"https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/AdvancedTopics.html","title":"VirtualBox defaults"}],
+    "items": [
+      {"id":"vbox-release","keys":"Host","action":"Release captured input","note":"Tap the Host key by itself to give keyboard control back to your computer."},
+      {"id":"vbox-full","keys":"Host+F","action":"Toggle VM full screen","note":"Read the prompt before switching. Use the same keys to return to a window."},
+      {"id":"vbox-menu","keys":"Host+Home","action":"Show the VM menu","note":"Use this in full-screen or seamless mode to reach hidden menu commands."},
+      {"id":"vbox-scale","keys":"Host+C","action":"Toggle scaled mode","note":"The guest display scales with the window. Text may look less sharp."},
+      {"id":"vbox-info","keys":"Host+N","action":"View session information","note":"Inspect the running guest’s details without changing its settings."},
+      {"id":"vbox-settings","keys":"Host+S","action":"Open VM settings","note":"Some settings are unavailable while the VM runs. Close the dialog without making changes."}
+    ]
+  },
+  {
+    "id": "vmware",
+    "title": "VMware Workstation Pro",
+    "mode": "default",
+    "tip": "These are Workstation Pro 17 defaults. Look in Edit → Preferences → Hot Keys for changes to the Ctrl+Alt combination. The host runs Workstation and the guest runs Kali.",
+    "sources": [{"url":"https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/workstation-pro/17-0/using-vmware-workstation-pro.html","title":"Workstation Pro guide"}],
+    "items": [
+      {"id":"vmware-grab","keys":"Ctrl+G","action":"Capture keyboard and mouse input","note":"Select the running VM first. Its guest should receive your next keystrokes."},
+      {"id":"vmware-release","keys":"Ctrl+Alt","action":"Release input to the host","note":"Press and release both keys together. Move the pointer outside the guest."},
+      {"id":"vmware-full","keys":"Ctrl+Alt+Enter","action":"Enter full screen","note":"Use the Workstation toolbar to return to a window."},
+      {"id":"vmware-tabs","keys":"Ctrl+Tab","action":"Switch Workstation tabs on Windows","note":"Release guest input first. This changes the selected tab in Workstation."},
+      {"id":"vmware-next","keys":"Ctrl+Alt+Right","action":"Switch to the next running VM","note":"In full screen with multiple powered-on VMs, Workstation can take this Xfce workspace shortcut."},
+      {"id":"vmware-previous","keys":"Ctrl+Alt+Left","action":"Switch to the previous running VM","note":"In full screen, use the Xfce panel inside Kali if you only want a different workspace."}
+    ]
+  }
+]

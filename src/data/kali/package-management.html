@@ -1,0 +1,115 @@
+<h2>Why is a command missing?</h2>
+<p>You tried <code>tree</code> in the <a href="../linux-commands/">command reference</a> and the shell replied “command not found”. Before installing anything, distinguish three questions: can the shell find the command, is the package installed, and does your local catalog list a candidate?</p>
+<pre><code>command -v tree
+dpkg-query -W -f='${Status}\n' tree
+apt-cache policy tree</code></pre>
+<p>The first check searches your shell environment. The second reads the local package database: look for <code>install ok installed</code>. The third compares the installed and candidate versions. A missing candidate may indicate an outdated index, not necessarily a spelling error.</p>
+<h3>APT versus dpkg</h3>
+<p><strong>dpkg</strong> handles local Debian packages and records their state. <strong>APT</strong> uses repository indexes to plan downloads, dependencies and version changes. A single package can provide several commands. For example, <code>dpkg-query -L coreutils</code> lists files supplied by coreutils.</p>
+<h2>Check your software sources</h2>
+<p>Kali Rolling receives ongoing updates. On a standard installation, look for the <code>kali-rolling</code> suite in the active APT sources. Depending on the installation, you may see a deb822 file such as <code>/etc/apt/sources.list.d/kali.sources</code> or an older <code>/etc/apt/sources.list</code>. Inspect the configuration before editing anything.</p>
+<pre><code>ls -l /etc/apt/sources.list.d/
+apt-cache policy</code></pre>
+<p>Compare the entries with <a href="https://www.kali.org/docs/general-use/kali-apt-sources/">Kali's repository guide</a>. Do not add Ubuntu repositories to solve a missing package, duplicate an existing source or disable signature verification.</p>
+<h2 id="apt-builder">Build a command</h2>
+<p>Choose an action and a package. This page only displays text. Commands marked as changes affect your guest if you paste them into its terminal.</p>
+<fieldset id="pkg-builder"><legend>APT command builder</legend>
+<label>Action<select><option>Inspect package details</option><option>Compare versions</option><option>List dependencies</option><option>Preview installation</option><option>Install package</option><option>Preview removal</option><option>Remove package</option><option>Refresh package lists</option><option>Preview full upgrade</option></select></label>
+<label>Package<select><option>tree</option><option>htop</option><option>jq</option><option>pipx</option></select></label>
+<pre><code>apt show tree</code></pre><p role="status"></p></fieldset>
+<h2>Install and verify a package in your VM</h2>
+<ol><li>Start with a snapshot and a working connection. Check free space with <code>df -h /</code>.</li><li>Refresh package lists. Stop if the refresh fails.</li></ol>
+<pre><code>sudo apt update</code></pre>
+<p>Preview the transaction before changing the guest. Look for new dependencies, upgrades and removals. A simulation does not download or install the package.</p>
+<pre><code>apt-get -s install tree</code></pre>
+<p>If the plan matches your expectations and tree is not already installed, run the following and review any confirmation prompt.</p>
+<pre><code>sudo apt install tree</code></pre>
+<pre><code>tree --version
+tree -L 1 "$HOME"</code></pre>
+<p>The second command shows one level of your home directory. Keep personal filenames out of public screenshots. If you installed tree solely for this exercise, preview removal first:</p>
+<pre><code>apt-get -s remove tree</code></pre>
+<p>Only if the plan is acceptable, use <code>sudo apt remove tree</code>. Removal can retain package configuration. Purging also removes package-managed configuration; neither is a general cleanup of your home directory. Review <code>apt-get -s autoremove</code> separately instead of accepting a long removal list blindly.</p>
+<h3>Updates and metapackages</h3>
+<p><code>apt update</code> refreshes the catalog. It does not upgrade your installed programs. For a standard Kali Rolling guest, after a successful refresh, preview the upgrade with <code>apt-get -s dist-upgrade</code>. The actual <code>sudo apt full-upgrade</code> can remove packages to resolve dependencies. Review the plan and keep the VM powered on while changes are applied.</p>
+<p>A metapackage groups dependencies. Inspect <code>apt-cache depends kali-linux-default</code> to see why one selection can bring in many packages. You do not need to install the entire tools directory to practice Linux.</p>
+<h2 id="pkg-lab">Practice without installing anything</h2>
+<p>This fictional catalog starts with Notes 1 installed. Refresh the index, upgrade Notes, install Viewer and then remove Notes. Watch what happens to their shared dependency. No command is executed and changes disappear on refresh.</p>
+<fieldset id="pkg-sim"><legend>Package manager simulator</legend>
+<div class="pkg-actions"><button type="button" data-action="refresh">Refresh index</button><button type="button" data-action="upgrade">Upgrade installed</button></div>
+<label>Application<select><option>Notes</option><option>Viewer</option></select></label>
+<div class="pkg-actions"><button type="button" data-action="install">Install</button><button type="button" data-action="remove">Remove</button><button type="button" data-action="clean">Remove unused</button><button type="button" data-action="reset">Reset lab</button></div>
+<p role="status"></p>
+<div id="pkg-graph"><span></span><span></span><strong></strong></div>
+<p>Both applications require Shared Core. An installed dependency can become unused when the last application is removed. In real APT, automatic versus manual installation marks also matter.</p>
+</fieldset>
+<h2>Python: application or project dependency?</h2>
+<p>Prefer an official Kali package when available. For an independent Python command-line application, pipx manages an isolated environment. For a project that imports libraries, use a virtual environment. An externally managed environment warning protects the distribution's Python installation.</p>
+<pre><code>pipx --version
+pipx list</code></pre>
+<p>If needed, review <code>sudo apt install pipx python3-venv</code> before applying it. In a new personal project folder with no existing .venv directory, create a local environment:</p>
+<pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python -c 'import sys; print(sys.prefix)'
+deactivate</code></pre>
+<p>The printed prefix should point inside your project. Deactivation returns to the previous shell environment without deleting the folder. Do not use sudo pip to replace system-managed libraries.</p>
+<h2>Troubleshooting challenges</h2>
+<details><summary>APT cannot resolve the repository hostname. Should I change mirrors?</summary><p>Check whether the VM is still disconnected from the offline exercise. Review NAT and <code>nmcli device status</code>. A name resolution problem does not establish that the mirror is broken.</p></details>
+<details><summary>Another process holds the package manager lock. Delete it?</summary><p>No. Let the other package transaction finish. Do not remove lock files or shut down a guest during a write. If the problem persists, identify the process named in the message before taking further action.</p></details>
+<details><summary>The package signature cannot be verified. Continue anyway?</summary><p>Stop. Check the system clock, repository origin and current Kali signing guidance. Do not trust an arbitrary key or disable verification.</p></details>
+<details><summary>The installation was interrupted. Is the package ready?</summary><p>Not necessarily. After ensuring no transaction is active, inspect <code>dpkg --audit</code>. If dpkg explicitly requests it, <code>sudo dpkg --configure -a</code> resumes pending configuration and may run package scripts. Review any errors before retrying.</p></details>
+<h2>Knowledge check</h2><form id="pkg-quiz"></form>
+<p>Official documentation: <a href="https://www.kali.org/docs/general-use/updating-kali/">Updating Kali</a> · <a href="https://www.kali.org/docs/general-use/metapackages/">Metapackages</a> · <a href="https://www.kali.org/docs/general-use/python3-external-packages/">Python packages</a>.</p>
+<style>
+#pkg-graph{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center;margin:16px 0}
+#pkg-graph>*{border:1px solid #55758f;padding:10px;border-radius:9px;background:#152b3d}
+#pkg-graph strong{grid-column:1/-1;color:#72efda}#pkg-graph span:after{content:' ↓';color:#72efda}
+.pkg-actions{display:flex;flex-wrap:wrap;gap:8px}#pkg-sim [role=status]{margin:15px 0}#pkg-quiz legend{max-width:100%}
+</style>
+<script>
+(()=>{
+ const builder=document.getElementById('pkg-builder');
+ const [action,pkg]=builder.querySelectorAll('select');
+ const commands=['apt show','apt-cache policy','apt-cache depends','apt-get -s install','sudo apt install','apt-get -s remove','sudo apt remove','sudo apt update','apt-get -s dist-upgrade'];
+ function build(){
+  const i=action.selectedIndex,cmd=commands[i];pkg.disabled=i>=7;
+  builder.querySelector('code').textContent=cmd+(pkg.disabled?'':' '+pkg.value);
+  builder.querySelector('p').textContent=cmd.startsWith('sudo')?(i===7?'Changes local package lists, not installed versions.':'Changes installed software. Review the preview first.'):cmd.includes(' -s ')?'Simulation only. Review proposed changes.':'Read-only package information.';
+ }
+ builder.onchange=build;build();
+ const sim=document.getElementById('pkg-sim'),app=sim.querySelector('select'),nodes=sim.querySelectorAll('#pkg-graph span');
+ let versions,core,latest;
+ function run(task){
+  const i=app.selectedIndex;let message='';
+  switch(task){
+   case 'reset':versions=[1,0];core=true;latest=1;app.selectedIndex=0;message='Notes 1 is installed. Refresh the catalog to discover updates.';break;
+   case 'refresh':latest=2;message='Catalog updated. Installed versions did not change.';break;
+   case 'upgrade':versions=versions.map(v=>v?latest:0);message='Installed apps now match the local index.';break;
+   case 'install':versions[i]=latest;core=true;message=app.value+' is installed with Shared Core.';break;
+   case 'remove':message=versions[i]?app.value+' removed. Dependencies retained.':app.value+' is not installed.';versions[i]=0;break;
+   case 'clean':if(versions.some(Boolean))message='Shared Core is still required.';else{message=core?'Unused Shared Core removed.':'Nothing to remove.';core=false}break;
+  }
+  nodes.forEach((node,j)=>node.textContent=app.options[j].text+' · '+(versions[j]?'v'+versions[j]:'Not installed'));
+  sim.querySelector('#pkg-graph strong').textContent='Shared Core: '+(!core?'not installed':versions.some(Boolean)?'required':'unused');
+  sim.querySelector('[role=status]').textContent=`Index v${latest}. ${message}`;
+ }
+ sim.querySelectorAll('button').forEach(b=>b.onclick=()=>run(b.dataset.action));run('reset');
+ const quiz=document.getElementById('pkg-quiz');
+ const questions=[
+ ['What refreshes the package index?','apt update','apt remove',0,'Refreshing does not upgrade installed software.'],
+ ['Which reads local installation status?','tree','dpkg-query',1,'dpkg-query reads local package records.'],
+ ['What does -s mean in apt-get -s install tree?','Simulate','Skip checks',0,'The plan is shown without applying it.'],
+ ['What isolates Python imports for one project?','A metapackage','A virtual environment',1,'Use a separate venv for project dependencies.'],
+ ['Can Shared Core be removed while Viewer still needs it?','Yes','No',1,'A dependency is still required if one installed app needs it.']
+ ];
+ questions.forEach(([title,a,b],i)=>{
+  const row=document.createElement('fieldset');row.innerHTML=`<legend>${i+1}. ${title}</legend><label><input required type="radio" name="pkg${i}" value="0"> ${a}</label><label><input type="radio" name="pkg${i}" value="1"> ${b}</label><p hidden></p>`;quiz.append(row);
+ });
+ quiz.insertAdjacentHTML('beforeend','<button>Check answers</button> <button type="reset">Retry</button><p role="status"></p>');
+ const result=quiz.querySelector('[role=status]');
+ quiz.onchange=quiz.onreset=()=>{result.textContent='';quiz.querySelectorAll('fieldset p').forEach(p=>p.hidden=true)};
+ quiz.onsubmit=e=>{e.preventDefault();let n=0;quiz.querySelectorAll('fieldset').forEach((row,i)=>{
+  const ok=Number(row.querySelector(':checked').value)===questions[i][3];if(ok)n++;
+  const note=row.querySelector('p');note.hidden=false;note.textContent=(ok?'Correct. ':'Review. ')+questions[i][4];
+ });result.textContent=`${n}/${questions.length} correct. Mark chapter completion separately.`};
+})();
+</script>

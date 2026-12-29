@@ -1,0 +1,26 @@
+<h2>Start with the computer you have</h2><p>A virtual machine (VM) runs a second operating system in a window. Your existing computer is the host. Kali is the guest. A prebuilt image contains an installed guest; an installer starts the installation process. You need only one route. Check the processor type before choosing an image. An x64 PC and an ARM device such as an Apple silicon Mac require different images. Memory here is measured in gibibytes (GiB).</p>
+<fieldset id="kali-picker"><legend>Choose a learning environment</legend>
+<label>Device<select><option value="win">Windows PC</option><option value="linux">Linux PC</option><option value="mac">Intel Mac</option><option value="arm">Apple silicon Mac</option><option value="board">ARM board</option><option value="phone">Android</option></select></label>
+<label>Memory available for a guest<select><option value="unknown">Not sure</option><option value="low">Less than 2 GiB</option><option value="ok">At least 2 GiB with room for the host</option></select></label>
+<label>Experience<select><option>Beginner</option><option>Experienced</option></select></label>
+<label>Installation target<select><option>Keep current OS</option><option>Spare computer</option></select></label>
+<label>Goal<select><option>Reusable desktop</option><option>Terminal practice</option><option>Temporary session</option></select></label>
+<p role="status"></p><button type="button">Reset answers</button></fieldset>
+<script>(()=>{
+ const box=document.getElementById('kali-picker'),inputs=[...box.querySelectorAll('select')];
+ function choose(){const [host,memory,experience,target,goal]=inputs;
+ if(host.value==='phone')return 'Check NetHunter support for your exact Android model. Desktop images are not Android apps.';
+ if(host.value==='board')return 'Use the ARM image for your exact board and separate storage.';
+ if(goal.selectedIndex===1)return host.value==='win'?'Consider Windows Subsystem for Linux (WSL) for Linux command-line practice.':'Start in your existing terminal. macOS and Linux package management differ.';
+ if(host.value==='arm')return 'Check ARM64 guest and hypervisor compatibility. Do not use the x86 Windows walkthroughs.';
+ if(goal.selectedIndex===2)return 'Consider a Live USB on compatible hardware. Imaging a drive replaces its contents.';
+ if(experience.selectedIndex && target.selectedIndex)return 'Consider an installer image on the spare computer. Verify the backup and disk selection first.';
+ if(memory.value!=='ok')return 'Check available memory before reserving RAM for a desktop VM. Start with the reading exercises.';
+ return host.value==='win'?'Use a prebuilt VM. Choose either Windows walkthrough below.':'Choose a VM compatible with the host architecture. The walkthroughs below use Windows.';
+ }
+ function render(){box.querySelector('p').textContent=choose()}
+ box.onchange=render;box.querySelector('button').onclick=()=>{inputs.forEach(i=>i.selectedIndex=0);render()};render();
+})();</script>
+<h2>Compare the options</h2>
+<ul><li><strong>Prebuilt VM:</strong> quick setup and snapshots. You need enough memory to run both systems.</li><li><strong>Installer:</strong> control software and disk layout. Selecting the wrong disk can destroy data.</li><li><strong>Live USB:</strong> temporary desktop. Changes normally disappear unless persistence is configured.</li><li><strong>Windows Subsystem for Linux (WSL) and containers:</strong> useful for command-line work, but not substitutes for all guest hardware and desktop exercises.</li><li><strong>ARM and NetHunter:</strong> check device-specific requirements before downloading.</li><li><strong>Cloud:</strong> separate infrastructure with provider permissions and possible charges.</li><li><strong>Kali Purple:</strong> a defensive software focus, not another virtualization technology.</li></ul>
+<h2>Choose one installation route</h2><p>For an Intel or AMD Windows PC, follow <a href="../virtualbox/">VirtualBox</a> or <a href="../vmware/">VMware Workstation Pro</a>. The selector is a planning aid, not a hardware test. Compare the images on <a href="https://www.kali.org/get-kali/">Get Kali</a>.</p>

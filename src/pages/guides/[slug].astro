@@ -1,5 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { chapters, hubId } from '../../data/kali/course';
+import KaliCourse from '../../components/KaliCourse.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { resolveGuideLinks } from '../../lib/guides';
 import '../../styles/guides.css';
@@ -15,11 +17,18 @@ export async function getStaticPaths() {
 interface Props { entry: CollectionEntry<'guides'>; html: string }
 const { entry, html } = Astro.props;
 const { data } = entry;
+const isHub = entry.id === hubId;
 const hasContents = /\bid=["']contents["']/.test(html);
 const path = `/guides/${entry.id}/`;
 const site = Astro.site ?? new URL('https://ilias1988.me');
 const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
-const schema = {
+const schema = isHub ? {
+  '@context': 'https://schema.org', '@type': 'Course', '@id': new URL(path, site).href,
+  name: data.title, description: data.summary, inLanguage: 'en', url: new URL(path, site).href,
+  image: new URL(data.cover, site).href,
+  provider: { '@type': 'Person', name: 'Ilias Georgopoulos', url: site.href },
+  hasPart: chapters.map(c => ({ '@type': 'TechArticle', headline: c.title, url: new URL(path+c.slug+'/', site).href })),
+} : {
   '@context': 'https://schema.org', '@type': ['Article', 'TechArticle'],
   headline: data.title, description: data.summary,
   datePublished: data.publishedAt.toISOString(),
@@ -46,20 +55,21 @@ const breadcrumbs = {
     <meta property="article:published_time" content={data.publishedAt.toISOString()} />
     <meta property="article:modified_time" content={(data.updatedAt ?? data.publishedAt).toISOString()} />
     <meta property="og:image:alt" content={data.coverAlt} />
+    {isHub && <meta name="twitter:image:alt" content={data.coverAlt} />}
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replace(/</g, '\\u003c')} />
   </Fragment>
   <article class="guide-article container">
     <header class="guide-article-header">
       <nav class="guide-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span>{data.category}</span></nav>
-      <p class="guide-eyebrow">{data.category} / Practical guide</p>
+      <p class="guide-eyebrow">{data.category} / {isHub ? 'Learning hub' : 'Practical guide'}</p>
       <h1>{data.title}</h1>
       <p class="guide-summary">{data.summary}</p>
-      <div class="guide-byline"><span>By Ilias Georgopoulos</span><time datetime={data.publishedAt.toISOString()}>{date.format(data.publishedAt)}</time><span>{data.readingMinutes} min read</span></div>
+      <div class="guide-byline"><span>By Ilias Georgopoulos</span><time datetime={data.publishedAt.toISOString()}>{date.format(data.publishedAt)}</time>{!isHub && <span>{data.readingMinutes} min read</span>}</div>
       {hasContents && <a class="guide-link guide-contents-link" href="#contents">Jump to contents ↓</a>}
-      <img class="guide-cover" src={data.cover} alt={data.coverAlt} width={data.coverWidth} height={data.coverHeight} fetchpriority="high" decoding="async" />
+      {!isHub && <img class="guide-cover" src={data.cover} alt={data.coverAlt} width={data.coverWidth} height={data.coverHeight} fetchpriority="high" decoding="async" />}
     </header>
-    <div class="guide-prose" set:html={html} />
+    {isHub ? <><KaliCourse /><p class="guide-summary">This independent course is not affiliated with or endorsed by OffSec. Kali Linux™ is a trademark of OffSec. See the <a href="https://www.kali.org/docs/policy/trademark/">Kali trademark policy</a>.</p></> : <div class="guide-prose" set:html={html} />}
     <footer class="guide-article-footer"><a href="/guides/">← All guides</a><a href="/glossary/">Cybersecurity glossary ↗</a></footer>
   </article>
 </BaseLayout>

@@ -1,0 +1,120 @@
+﻿<h2>One filesystem, two ways to navigate</h2>
+<p>In <a href="../first-boot/">First boot</a> you created <code>KaliPractice</code> in your home folder. Open Thunar, select Home and press Ctrl+L to see the location. If your account is named kali, the folder normally lives at <code>/home/kali/KaliPractice</code>. In a terminal, <code>~/KaliPractice</code> points to the same place for that user.</p>
+<p>Linux organizes paths under a single root, <code>/</code>. A second disk can appear at a directory called a mount point instead of receiving a Windows drive letter. The name <code>/root</code> is different: it is normally the administrator's home.</p>
+<p><a href="https://docs.xfce.org/xfce/thunar/the-file-manager-window">See the official Thunar screenshot and window guide ↗</a></p>
+<h2 id="explorer">Explore a sample Kali filesystem</h2>
+<p>Choose a folder to see its purpose, examples and a read-only command. Use the disclosure arrows to expand branches. This is a model, not a view of your computer. Package choices and permissions affect what you see in a real VM.</p>
+<div id="fs06">
+  <div class="fs-tree" aria-label="Sample directories" role="group"></div>
+  <div class="fs-info" aria-live="polite">
+    <small>SELECTED DIRECTORY</small><h3>/</h3>
+    <p data-purpose></p><strong>Examples</strong><p data-examples></p>
+    <strong>Access and safety</strong><p data-access></p>
+    <pre><code>ls -la /</code></pre>
+  </div>
+</div>
+<noscript>The interactive tree requires JavaScript. You can still follow the terminal exercise below.</noscript>
+<fieldset id="fs-practice"><legend>Navigation practice</legend><p></p><button type="button">Check selected folder</button> <button type="button">Restart</button><p role="status"></p></fieldset>
+<h2>Absolute and relative paths</h2>
+<p>An absolute path starts at <code>/</code>. A relative path starts in the current directory. A dot represents your current directory; two dots represent its parent. The shell expands an unquoted leading tilde to your home path. In double quotes, use <code>$HOME</code> instead.</p>
+<p>In your Kali terminal, start from home and enter the folder from Chapter 05:</p>
+<pre><code>cd "$HOME"
+pwd
+cd ./KaliPractice
+pwd</code></pre>
+<p>If the second cd fails, stop and check the spelling in Thunar. Linux filenames usually distinguish uppercase from lowercase. If it succeeds, try:</p>
+<pre><code>ls -a
+cd ..
+pwd</code></pre>
+<p>The final path should be your home directory again. Try Ctrl+H in Thunar to toggle hidden names. A leading dot hides an entry from ordinary listings; it does not restrict access.</p>
+<h2>What does permission denied mean?</h2>
+<p>For directories, read permission lets you list names, execute permission lets you traverse the directory, and write permission generally works with execute permission to create or remove entries. Other rules can also apply. Inspect your own home directory:</p>
+<pre><code>ls -ld "$HOME"</code></pre>
+<p>The <code>-d</code> option shows the directory itself rather than its contents. A leading <code>d</code> denotes a directory. If a system directory is restricted, leave its permissions alone. You do not need sudo for this lesson.</p>
+<details><summary>Why does /bin point to /usr/bin?</summary><p>On a merged /usr system, traditional paths such as /bin and /sbin can be symbolic links. Compare <code>ls -ld /bin /usr/bin</code>. An arrow in the listing identifies the link target, not another installed copy.</p></details>
+<details><summary>Are /proc and /sys ordinary files on disk?</summary><p>They expose live kernel information through filesystem interfaces. Values can change between reads. Avoid writing to these paths. Use your home directory for notes and practice files.</p></details>
+<h2>Knowledge check</h2><form id="fs-quiz"></form>
+<p>Further reading: <a href="https://docs.xfce.org/xfce/thunar/unix-filesystem">Thunar and the Unix filesystem</a> · <a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html">Filesystem Hierarchy Standard</a>.</p>
+<style>
+#fs06{display:grid;grid-template-columns:minmax(160px,36%) minmax(0,1fr);border:1px solid #385268;border-radius:14px;overflow:hidden;background:#101d28}
+#fs06 .fs-tree{max-height:440px;overflow:auto;padding:10px;background:#0a151e;scrollbar-width:thin}
+#fs06 details{padding-left:12px}#fs06 summary{color:#a4bed2;padding:4px}
+#fs06 .fs-tree button{display:block;width:100%;text-align:left;background:transparent;color:#dbeffc;font:1rem monospace;min-height:42px}
+#fs06 .fs-tree button[aria-pressed=true]{background:#72efda;color:#10202d}
+#fs06 .fs-info{padding:18px;min-width:0}#fs06 h3{margin:8px 0;color:#72efda}#fs06 pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#fs-practice button,#fs-quiz button{margin:5px 0}#fs-quiz label{background:#182e40;border-radius:6px;padding:8px}#fs-quiz legend{max-width:100%}
+@media(max-width:620px){#fs06{grid-template-columns:1fr}#fs06 .fs-tree{max-height:200px}}
+</style>
+<script>
+(()=>{
+ const root=document.getElementById('fs06');
+ const folders=[
+ ['/','Starting point for absolute paths.','home, etc, usr','System-managed. Keep personal work under Home.'],
+ ['/bin','Traditional path for essential commands.','ls, cat','Often links to /usr/bin.','ls -ld /bin'],
+ ['/boot','Files used during system startup.','Kernel and initramfs images','Do not remove boot files.'],
+ ['/dev','Device nodes exposed by the kernel.','null, tty','Never write practice data to device nodes.'],
+ ['/etc','System-wide configuration.','hosts, hostname, os-release','Some files are private. Read only the release information here.','cat /etc/os-release'],
+ ['/home','Parent of ordinary user home directories.','kali','Other accounts may be private.'],
+ ['/home/kali','Example home for the kali account.','KaliPractice, .config','Use your own home if the username differs.','ls -la "$HOME"'],
+ ['/home/kali/KaliPractice','Your Chapter 05 workspace.','Your own notes','Create it in Thunar first if missing.','ls -la "$HOME/KaliPractice"'],
+ ['/lib','Shared libraries and system support files.','modules, firmware','Often a symbolic link.','ls -ld /lib'],
+ ['/media','Mount points for removable media.','User and volume labels','Use the eject action before removal.'],
+ ['/mnt','Temporary mount points managed by an administrator.','Manually mounted volumes','May be empty.'],
+ ['/opt','Optional add-on applications.','Vendor directories','Use the application installer for changes.'],
+ ['/proc','Live kernel and process information.','uptime, meminfo','Values change while the system runs.','cat /proc/uptime'],
+ ['/root','Home of the root account.','Administrator preferences','Usually restricted. Inspect the directory entry only.','ls -ld /root'],
+ ['/run','Runtime state since boot.','Process IDs and sockets','Not suitable for permanent storage.'],
+ ['/sbin','Traditional location for administration utilities.','System management programs','May link to /usr/sbin.','ls -ld /sbin'],
+ ['/srv','Data provided by locally hosted services.','Site-specific folders','May be empty on a desktop VM.'],
+ ['/sys','Kernel view of hardware and drivers.','class, devices','Inspect only. Changes can affect devices.'],
+ ['/tmp','Short-lived working files.','Temporary application data','Not private storage. Cleanup policies vary.','ls -ld /tmp'],
+ ['/usr','Installed applications and shared resources.','bin, share, local','Not a user home directory.'],
+ ['/usr/bin','Executable programs managed by packages.','ls, grep','Use the package manager rather than editing binaries.','ls -l /usr/bin/ls'],
+ ['/usr/share','Architecture-independent resources.','doc, icons','Read installed documentation here.'],
+ ['/var','Variable system data.','log, cache, lib','Do not remove application state manually.'],
+ ['/var/log','Log directories and records.','apt, journal','Access varies. Avoid sharing private logs.','ls -ld /var/log'],
+ ['/var/cache','Cached data used by applications.','apt','Use supported cleanup tools.']
+ ];
+ const tree=root.querySelector('.fs-tree'),buttons=new Map();
+ let selected;
+ function choose(path){
+  const [,purpose,examples,access,cmd]=folders.find(row=>row[0]===path);
+  buttons.get(selected)?.setAttribute('aria-pressed','false');selected=path;
+  buttons.get(path).setAttribute('aria-pressed','true');root.querySelector('h3').textContent=path;
+  root.querySelector('[data-purpose]').textContent=purpose;root.querySelector('[data-examples]').textContent=examples;
+  root.querySelector('[data-access]').textContent=access;root.querySelector('code').textContent=cmd||'ls -la '+path;
+ }
+ function add(path,parent){
+  const button=document.createElement('button');button.type='button';button.textContent=path==='/'?'/':path.split('/').pop();button.setAttribute('aria-label',path);button.setAttribute('aria-pressed','false');button.onclick=()=>choose(path);parent.append(button);buttons.set(path,button);
+  const children=folders.filter(([p])=>p!=='/'&&(p.slice(0,p.lastIndexOf('/'))||'/')===path);
+  if(!children.length)return;
+  const branch=document.createElement('details'),summary=document.createElement('summary');summary.textContent=path==='/'?'Top level':'Inside '+path;branch.open=path==='/'||path.startsWith('/home');branch.append(summary);parent.append(branch);
+  children.forEach(([child])=>add(child,branch));
+ }
+ add('/',tree);choose('/');
+ const tasks=[['Find the folder you created in Chapter 05.','/home/kali/KaliPractice','Expand the home branch.'],['Find system-wide configuration.','/etc','Look for the directory containing hosts.'],['Find system logs.','/var/log','Expand the variable data branch.'],['Find package-managed commands under /usr.','/usr/bin','Expand /usr.']];
+ const practice=document.getElementById('fs-practice'),[check,restart]=practice.querySelectorAll('button'),message=practice.querySelector('[role=status]');
+ let step=0;
+ function prompt(){practice.querySelector('p').textContent=step===tasks.length?'All four locations found.':`${step+1}/4: ${tasks[step][0]}`;check.disabled=step===tasks.length}
+ check.onclick=()=>{if(step>=tasks.length)return;const [,answer,hint]=tasks[step];if(selected!==answer){message.textContent='Try again. '+hint;return}message.textContent='Correct: '+selected;step++;prompt()};
+ restart.onclick=()=>{step=0;message.textContent='';choose('/');tree.scrollTop=0;prompt()};prompt();
+ const questions=[
+ ['Which path starts the filesystem tree?','/root','/',1,'/root is an account home.'],
+ ['Which command prints the current path?','pwd','ls',0,'ls lists entries.'],
+ ['What does .. refer to?','The parent directory','A hidden file',0,'One dot refers to the current directory.'],
+ ['Where is a durable place for personal notes?','/tmp','Your home directory',1,'Temporary storage may be cleaned.'],
+ ['Which directory exposes live process information?','/proc','/boot',0,'/boot holds startup files.']
+ ];
+ const quiz=document.getElementById('fs-quiz');
+ questions.forEach(([title,a,b],i)=>{
+  const row=document.createElement('fieldset');row.innerHTML=`<legend>${i+1}. ${title}</legend><label><input required type="radio" name="fs${i}" value="0"> ${a}</label><label><input type="radio" name="fs${i}" value="1"> ${b}</label><p hidden></p>`;quiz.append(row);
+ });
+ quiz.insertAdjacentHTML('beforeend','<button type="submit">Check answers</button> <button type="reset">Try again</button><p role="status"></p>');
+ const score=quiz.querySelector('[role=status]');
+ quiz.onchange=quiz.onreset=()=>{score.textContent='';quiz.querySelectorAll('fieldset p').forEach(p=>p.hidden=true)};
+ quiz.onsubmit=e=>{e.preventDefault();let n=0;quiz.querySelectorAll('fieldset').forEach((row,i)=>{
+  const ok=Number(row.querySelector(':checked').value)===questions[i][3];if(ok)n++;
+  const note=row.querySelector('p');note.hidden=false;note.textContent=(ok?'Correct. ':'Review. ')+questions[i][4];
+ });score.textContent=`${n}/${questions.length} correct. Use the chapter button below to save completion.`};
+})();
+</script>

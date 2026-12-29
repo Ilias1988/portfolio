@@ -1,0 +1,105 @@
+---
+import commands from '../data/kali/commands.json';
+const categories=[...new Set(commands.map(c=>c.category))];
+---
+<section id="command-reference" class="guide-prose">
+ <h2>Command reference</h2>
+ <fieldset class="filters">
+  <legend>Find a command</legend>
+  <label>Search <input type="search" placeholder="Name, example or purpose"/></label>
+  {(['category','level','effect'] as const).map(key=><label>{key==='effect'?'Example effect':key==='level'?'Difficulty':'Category'}
+   <select data-key={key}><option value="">All</option>{[...new Set(commands.map(c=>c[key]))].map(v=><option>{v}</option>)}</select>
+  </label>)}
+  <label><input type="checkbox" id="only-saved"/> Favorites only</label>
+  <label><input type="checkbox" id="only-new"/> Not practiced</label>
+  <button type="button" id="clear-filters">Clear filters</button>
+  <button type="button" id="print-list">Print filtered list</button>
+ </fieldset>
+ <p id="cmd-count" role="status"></p>
+ <small id="cmd-storage">Favorites and practice marks are saved in this browser. Chapter completion is separate.</small>
+ {categories.map(group=><section class="cmd-group"><h3>{group}</h3>
+ {commands.filter(c=>c.category===group).map(c=><details data-name={c.name} data-category={group} data-level={c.level} data-effect={c.effect}>
+  <summary><strong>{c.name}</strong> <small>{c.level} · {c.effect}</small></summary>
+  <p>{c.note}</p>
+  {c.effect==='Writes files' && <p class="warning">Changes files. Check the current directory and destination first.</p>}
+  <pre><code>{c.example}</code></pre>
+  <div class="flags"><label><input type="checkbox" data-flag="saved"/> Favorite</label><label><input type="checkbox" data-flag="practiced"/> Practiced</label></div>
+ </details>)}
+ </section>)}
+ <form id="cmd-quiz"><h2>Check your understanding</h2>
+ {[
+ ['Which command prints your current path?','pwd','ls','pwd shows the path; ls lists entries.'],
+ ['Which command counts line endings?','head','wc -l','wc -l counts newline characters.'],
+ ['Which changes permissions?','chmod','stat','stat reports metadata without editing it.'],
+ ['Which reads this boot’s journal?','uptime','journalctl -b','The -b option selects the current boot.'],
+ ['Which lists archive members without extracting?','unzip -l','mkdir','unzip -l lists the ZIP contents.']
+ ].map(([title,a,b,why],i)=><fieldset><legend>{i+1}. {title}</legend><label><input type="radio" required name={`q${i}`} value="0"/> {a}</label><label><input type="radio" name={`q${i}`} value="1"/> {b}</label><p hidden>{why}</p></fieldset>)}
+ <button>Check answers</button> <button type="reset">Retry</button><p role="status"></p>
+ </form>
+</section>
+<style is:global>
+#command-reference .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:10px;align-items:end}
+#command-reference input[type=search]{width:100%;padding:9px;background:#142939;color:white;border:1px solid #50768a;border-radius:6px}
+.cmd-group details{padding:12px;border-bottom:1px solid #375062}.cmd-group summary strong{font-family:monospace;font-size:1rem}.cmd-group summary small{display:inline-block;margin-left:8px}.cmd-group details[open]{background:#10202d}.cmd-group .flags{display:flex;gap:18px;flex-wrap:wrap}.cmd-group .warning{color:#ffc789}.cmd-group pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#command-reference [hidden]{display:none!important}
+@media print{
+ body:has(#command-reference) :is(header,footer,nav,.kc-progress,.kc-menu,.kc button,.kc-body > .guide-prose:not(#command-reference),#cmd-quiz,.flags,.filters,#cmd-storage){display:none!important}
+ body:has(#command-reference) .kc-layout{display:block}
+ body:has(#command-reference) :is(body,.kc *,h1){background:white!important;color:black!important;font-size:10pt;line-height:1.3}
+ .cmd-group details{break-inside:avoid;padding:5px}.cmd-group details::details-content{content-visibility:visible}.cmd-group details :is(pre,p){padding:2px;margin:0}
+}
+</style>
+<script is:inline>
+(()=>{
+ const root=document.getElementById('command-reference');
+ const rows=[...root.querySelectorAll('details')], filters=root.querySelector('.filters');
+ const query=filters.querySelector('input[type=search]'),selects=[...filters.querySelectorAll('select')];
+ const sets={saved:new Set(),practiced:new Set()},key='kali-commands-v1';
+ const unavailable=()=>root.querySelector('#cmd-storage').textContent='Browser storage unavailable. Changes last for this visit.';
+ function syncFlags(){
+  try{
+   const data=JSON.parse(localStorage.getItem(key)||'{}');
+   for(const flag of Object.keys(sets)){
+    sets[flag].clear();
+    for(const row of rows){
+     const checked=Array.isArray(data[flag])&&data[flag].includes(row.dataset.name);
+     if(checked)sets[flag].add(row.dataset.name);
+     row.querySelector('[data-flag="'+flag+'"]').checked=checked;
+    }
+   }
+  }catch{unavailable()}
+  refresh();
+ }
+ window.addEventListener('storage',event=>{if(!event.key||event.key===key)syncFlags()});
+ window.addEventListener('pageshow',event=>{if(event.persisted)syncFlags()});
+ const texts=rows.map(row=>[row.dataset.name,row.querySelector('p').textContent,row.querySelector('code').textContent].join(' ').toLowerCase());
+ function refresh(){
+  const term=query.value.trim().toLowerCase();let count=0;
+  rows.forEach((row,i)=>{
+   const name=row.dataset.name;
+   row.hidden=!texts[i].includes(term)||selects.some(s=>s.value&&row.dataset[s.dataset.key]!==s.value)||(filters.querySelector('#only-saved').checked&&!sets.saved.has(name))||(filters.querySelector('#only-new').checked&&sets.practiced.has(name));
+   if(!row.hidden)count++;
+  });
+  root.querySelectorAll('.cmd-group').forEach(group=>group.hidden=!group.querySelector('details:not([hidden])'));
+  root.querySelector('#cmd-count').textContent=`${count} ${count===1?'match':'matches'} · ${sets.saved.size} ${sets.saved.size===1?'favorite':'favorites'} · ${sets.practiced.size}/${rows.length} practiced`+(count?'':' · Clear filters to start again.');
+  root.querySelector('#print-list').disabled=!count;
+ }
+ for(const row of rows)for(const input of row.querySelectorAll('[data-flag]')){
+  const set=sets[input.dataset.flag],name=row.dataset.name;
+  input.onchange=()=>{if(input.checked)set.add(name);else set.delete(name);
+   try{localStorage.setItem(key,JSON.stringify({saved:[...sets.saved],practiced:[...sets.practiced]}))}catch{unavailable()}
+   refresh();
+  };
+ }
+ filters.oninput=refresh;filters.onchange=refresh;
+ root.querySelector('#clear-filters').onclick=()=>{query.value='';selects.forEach(s=>s.value='');filters.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);refresh()};syncFlags();
+ let closed=[];
+ window.addEventListener('beforeprint',()=>{closed=rows.filter(row=>!row.hidden&&!row.open);closed.forEach(row=>row.open=true)});
+ window.addEventListener('afterprint',()=>closed.forEach(row=>row.open=false));
+ root.querySelector('#print-list').onclick=()=>window.print();
+ const quiz=root.querySelector('form'),status=quiz.querySelector('[role=status]');
+ const answers=['pwd','wc -l','chmod','journalctl -b','unzip -l'];
+ quiz.onchange=quiz.onreset=()=>{status.textContent='';quiz.querySelectorAll('fieldset p').forEach(p=>p.hidden=true)};
+ quiz.onsubmit=e=>{e.preventDefault();let score=0;quiz.querySelectorAll('fieldset').forEach((row,i)=>{if(row.querySelector(':checked').parentElement.textContent.trim()===answers[i])score++;row.querySelector('p').hidden=false});status.textContent=`${score}/5 correct.`};
+})();
+</script>

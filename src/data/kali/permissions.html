@@ -1,0 +1,122 @@
+<h2>Who can read my notes?</h2>
+<p>You want to edit a file, let your study group read it, and keep everyone else out. Start with the owner and group. A permission number alone cannot tell you who belongs to the group.</p>
+<p>In your Kali guest, run these read-only commands. The <a href="../terminal/">training terminal</a> simulates only a subset of Linux commands, so use the calculator below if you do not have a VM.</p>
+<pre><code>whoami
+id
+groups
+ls -ld "$HOME"</code></pre>
+<p><code>whoami</code> prints your effective username. In <code>id</code>, UID identifies the user, GID identifies the primary group and the groups list includes other memberships. Your numbers may differ from another installation. If group membership recently changed, a new login session may be needed.</p>
+<h3>Read a long listing</h3>
+<p>Suppose <code>ls -l notes.txt</code> shows this illustrative record:</p>
+<samp class="perm-example">-rw-r----- 1 student study 42 Feb 12 09:15 notes.txt</samp>
+<p>The first character marks a regular file. A directory would begin with <code>d</code>. Next come three groups of three characters. The owner is <strong>student</strong> and the owning group is <strong>study</strong>. The number 42 is the file size in bytes, not a permission.</p>
+<ul><li><strong>Owner (u):</strong> rw- means student can read and write.</li><li><strong>Group (g):</strong> r-- means other members of study can read.</li><li><strong>Others (o):</strong> --- grants no access through these bits.</li></ul>
+<p>For ordinary users under basic Unix permissions, the matching class applies. An owner does not inherit extra rights from the others column. Parent directory access, ACLs, mount options and other security controls can also affect the result.</p>
+<h2>Files and directories use the same bits differently</h2>
+<figure class="wp-block-table"><table><thead><tr><th>Bit</th><th>Regular file</th><th>Directory</th></tr></thead><tbody>
+<tr><td>r = 4</td><td>Read the contents.</td><td>List entry names.</td></tr>
+<tr><td>w = 2</td><td>Modify the contents.</td><td>With traversal, usually create, rename or remove entries.</td></tr>
+<tr><td>x = 1</td><td>Allow execution of a suitable program.</td><td>Traverse the directory and look up known names.</td></tr>
+</tbody></table></figure>
+<p>Add the values separately in each column. Read plus write gives 6. Read alone gives 4. No bits gives 0. The example above is therefore <code>640</code>. Removing a file normally depends on its parent directory, not just the file's write bit.</p>
+<h2 id="chmod">Interactive chmod calculator</h2>
+<p>Choose a preset or toggle the nine bits. Switch between file and directory to see how the meaning changes. This model shows basic modes only, not special bits or ACLs. It never runs a command.</p>
+<div id="perm09">
+<label>Object type<select id="perm-kind"><option value="file">Regular file</option><option value="directory">Directory</option></select></label>
+<div class="perm-presets"><button type="button" data-mode="600">600</button> <button type="button" data-mode="640">640</button> <button type="button" data-mode="644">644</button> <button type="button" data-mode="750">750</button> <button type="button" data-mode="755">755</button></div>
+<div id="perm-grid"></div>
+<div class="perm-result" aria-live="polite"><strong id="perm-number"></strong><samp id="perm-symbol"></samp><samp id="perm-command"></samp><p id="perm-note"></p></div>
+<h3>Permission challenges</h3>
+<p>Set exactly the requested rights, with no extra permissions. Select the correct object type as well.</p>
+<p id="perm-task"></p><progress value="0" max="4" aria-label="Permission challenges solved"></progress>
+<button type="button" id="perm-check">Check mode</button> <button type="button" id="perm-restart">Restart challenges</button><p role="status"></p>
+</div>
+<h2>Try it in a disposable directory</h2>
+<p>Run this block in your Linux guest as your normal account. It creates a new temporary directory and a practice file. The parentheses keep your original working directory unchanged. The exercise does not change an existing personal file.</p>
+<pre><code>(
+  work=$(mktemp -d) &amp;&amp; cd "$work" &amp;&amp;
+  touch notes.txt &amp;&amp;
+  chmod 600 notes.txt &amp;&amp;
+  ls -l notes.txt &amp;&amp;
+  chmod g+r notes.txt &amp;&amp;
+  ls -l notes.txt &amp;&amp;
+  pwd
+)</code></pre>
+<p>Look for <code>-rw-------</code> followed by <code>-rw-r-----</code>. The symbolic change <code>g+r</code> adds group read permission without replacing the other bits. The enclosing temporary directory is private, so this exercise does not actually share the file. The final line shows where the empty practice file remains.</p>
+<h3>Changing permissions is not changing ownership</h3>
+<ul><li><code>chmod</code> changes permission bits. <code>chmod u=rw,g=r,o= notes.txt</code> specifies the same basic rights as 640.</li><li><code>chgrp</code> changes the owning group. An ordinary file owner can generally choose a group they belong to. Check <code>groups</code> first.</li><li><code>chown</code> changes ownership. Transferring ownership to another account normally requires administrative privileges. Do not practice on system paths.</li></ul>
+<h2>When you see Permission denied</h2>
+<p>Check <code>pwd</code> and <code>id</code>, then inspect the file and parent with <code>ls -ld . notes.txt</code>. Confirm which account owns the file and whether the parent allows traversal. If the file is missing, first check your current directory.</p>
+<p>The root account normally has UID 0. <code>sudo</code> runs an authorized command as another account, usually root. It is not a general fix for an unexpected error. Avoid broad permission changes such as granting everyone write access. Grant only the rights needed for the task.</p>
+<h2>Knowledge check</h2><form id="perm-quiz"></form>
+<p>References: <a href="https://man7.org/linux/man-pages/man7/inode.7.html">Linux file modes</a> · <a href="https://man7.org/linux/man-pages/man1/chmod.1.html">chmod manual</a> · <a href="../linux-commands/">Command reference</a>.</p>
+<style>
+.perm-example,.perm-result{display:block;background:#102639;border-radius:10px;padding:15px;color:#e4f5ff;overflow-wrap:anywhere}
+#perm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#perm-grid fieldset{padding:12px;margin:15px 0}#perm-grid legend{color:#72efda}#perm-grid small{display:block}
+#perm09 button,#perm-quiz button{margin:5px 0}#perm09 button:disabled{opacity:.6;cursor:default}
+.perm-result strong,.perm-result samp{display:block;font:600 1.1rem/1.7 monospace}.perm-result strong{font-size:1.6rem;color:#72efda}.perm-result p{margin:8px 0 0}
+#perm09 progress{display:block;width:100%;margin-bottom:10px}#perm-quiz legend{max-width:100%}
+@media(max-width:650px){#perm-grid{grid-template-columns:1fr;gap:0}#perm-grid fieldset{margin:6px 0}#perm-grid label{display:inline-block;margin:4px 10px 4px 0}}
+</style>
+<script>
+(()=>{
+ const el=id=>document.getElementById('perm-'+id),root=document.getElementById('perm09');
+ const roles=['Owner','Group','Others'],rights=['Read','Write','Execute'];
+ for(const role of roles){
+  const row=document.createElement('fieldset');row.innerHTML=`<legend>${role}</legend>`+rights.map((r,i)=>`<label><input type="checkbox" value="${4>>i}"> ${r}</label>`).join('')+'<small></small>';el('grid').append(row);
+ }
+ const boxes=[...el('grid').querySelectorAll('input')],status=root.querySelector('[role=status]');
+ const tasks=[['file','600','Private notes: owner reads and writes. Set group and other permission bits to zero.'],['file','640','Study notes: owner reads and writes, group reads only.'],['directory','750','Team folder: owner has all rights, group lists and traverses, others have none.'],['file','755','Program: owner has all rights. Group and others read and execute.']];
+ let step=0;
+ function render(){
+  const dir=el('kind').value==='directory';let digits='',symbols='';
+  const actions=dir?['list','write entries','traverse']:['read','write','execute'];
+  el('grid').querySelectorAll('fieldset').forEach(row=>{
+   let digit=0;const enabled=[];
+   row.querySelectorAll('input').forEach((box,i)=>{
+    symbols+=box.checked?'rwx'[i]:'-';
+    if(box.checked){digit+=Number(box.value);enabled.push(actions[i])}
+   });
+   digits+=digit;row.querySelector('small').textContent=`${digit} / ${enabled.join(', ')||'no rights'}`;
+  });
+  el('number').textContent=digits;el('symbol').textContent=(dir?'d':'-')+symbols;
+  el('command').textContent=`chmod ${digits} ${dir?'practice':digits==='755'?'demo.sh':'notes.txt'}`;
+  const notes=[];
+  if(boxes[7].checked)notes.push('Others have write permission. Review whether that is necessary.');
+  if(dir&&[0,3,6].some(i=>(boxes[i].checked||boxes[i+1].checked)&&!boxes[i+2].checked))notes.push('Without traversal, listing names or having a write bit does not give full access to entries.');
+  if(!digits.startsWith('0')&&digits==='600')notes.push('Only the owner has basic read and write rights.');
+  el('note').textContent=notes.join(' ')||'Read the columns from owner to group to others.';status.textContent='';
+ }
+ function apply(mode){boxes.forEach((box,i)=>box.checked=!!(Number(mode[Math.floor(i/3)])&Number(box.value)));render()}
+ root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>apply(b.dataset.mode));root.onchange=render;
+ function task(){el('task').textContent=tasks[step]?`${step+1}/4: ${tasks[step][2]}`:'All four challenges complete.';root.querySelector('progress').value=step;el('check').disabled=step===tasks.length}
+ el('check').onclick=()=>{
+  const [kind,answer]=tasks[step];
+  if(el('kind').value!==kind){status.textContent='Check the object type first.';return}
+  const actual=el('number').textContent;
+  const mismatch=roles.filter((_,i)=>answer[i]!==actual[i]);
+  if(mismatch.length){status.textContent='Review: '+mismatch.join(', ');return}
+  status.textContent=`Correct: ${actual}.`;step++;task();
+ };
+ el('restart').onclick=()=>{step=0;el('kind').selectedIndex=0;apply('640');task()};el('restart').click();
+ const questions=[
+  ['Which identifier represents a user?','UID','GID','UID','GID identifies a group.'],
+  ['Which basic mode gives only the owner read and write access?','644','600','600','The two zeros remove group and other rights.'],
+  ['Which directory bit permits traversal?','x','r','x','Read allows listing names.'],
+  ['Which command changes the owning group?','chmod','chgrp','chgrp','chmod changes permissions.'],
+  ['What does g+r do?','Adds group read','Replaces all rights','Adds group read','The plus sign adds the named permission.']
+ ];
+ const quiz=el('quiz');
+ questions.forEach(([title,a,b],i)=>{
+  const row=document.createElement('fieldset');row.innerHTML=`<legend>${i+1}. ${title}</legend><label><input required type="radio" name="perm${i}" value="${a}"> ${a}</label><label><input type="radio" name="perm${i}" value="${b}"> ${b}</label><p hidden></p>`;quiz.append(row);
+ });
+ quiz.insertAdjacentHTML('beforeend','<button>Check answers</button> <button type="reset">Retry</button><p role="status"></p>');
+ const result=quiz.querySelector('[role=status]');
+ quiz.onchange=quiz.onreset=()=>{result.textContent='';quiz.querySelectorAll('fieldset p').forEach(p=>p.hidden=true)};
+ quiz.onsubmit=e=>{e.preventDefault();let score=0;quiz.querySelectorAll('fieldset').forEach((row,i)=>{
+  const ok=row.querySelector(':checked').value===questions[i][3];if(ok)score++;
+  const p=row.querySelector('p');p.hidden=false;p.textContent=(ok?'Correct. ':'Review. ')+questions[i][4];
+ });result.textContent=`${score}/${questions.length} correct. Mark chapter completion separately.`};
+})();
+</script>

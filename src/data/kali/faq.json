@@ -1,0 +1,738 @@
+[
+{
+  "category": "Virtual machines",
+  "items": [
+    {
+      "id": "download",
+      "question": "The Kali archive will not extract. How do I check it?",
+      "keywords": "7z corrupted checksum hash sha256 download incomplete",
+      "inspect": "Compare the exact archive name, release and platform with the official download page. On the host, calculate SHA-256 using the matching installation chapter. Check free space for both the archive and the extracted disk.",
+      "action": "Stop if the digest differs. Download the matching image again from Kali and follow the signed verification instructions. Once verified, extract the whole archive into a new folder.",
+      "verify": "The digest matches and extraction finishes without errors. A matching digest is only as trustworthy as its source.",
+      "lesson": "editions",
+      "references": [
+        {
+          "name": "Kali image verification",
+          "url": "https://www.kali.org/docs/introduction/download-official-kali-linux-images/"
+        }
+      ]
+    },
+    {
+      "id": "virtualbox-add",
+      "question": "Why can’t VirtualBox import the prebuilt Kali image?",
+      "keywords": "ova ovf appliance vbox add missing file extension",
+      "inspect": "Check whether you downloaded the VirtualBox image or an installer ISO. Show file extensions in the host file manager and inspect the extracted folder.",
+      "action": "For the official prebuilt VirtualBox image, choose Add and select the .vbox configuration. Keep the virtual disk and related files in their extracted locations. The appliance importer expects a different format.",
+      "verify": "The machine appears in VirtualBox Manager with its existing disk attached.",
+      "lesson": "virtualbox",
+      "references": [
+        {
+          "name": "Kali in VirtualBox",
+          "url": "https://www.kali.org/docs/virtualization/import-premade-virtualbox/"
+        }
+      ]
+    },
+    {
+      "id": "vmware-open",
+      "question": "Which file should VMware Workstation open?",
+      "keywords": "vmx vmdk 7z archive invalid configuration",
+      "inspect": "Look for a .vmx file beside the virtual disk files after extraction. A .vmdk stores disk contents. The .vmx describes the machine.",
+      "action": "Choose Open a Virtual Machine and select the .vmx file. If it is missing, verify that you selected the VMware download and extracted every part. Preserve any folder containing previous work.",
+      "verify": "Workstation shows the imported guest and its hardware summary before you power it on.",
+      "lesson": "vmware",
+      "references": [
+        {
+          "name": "Kali in VMware",
+          "url": "https://www.kali.org/docs/virtualization/import-premade-vmware/"
+        }
+      ]
+    },
+    {
+      "id": "guest-tools",
+      "question": "How do I check VirtualBox Guest Additions?",
+      "keywords": "virtualbox guest integration auto resize mouse pointer",
+      "inspect": "Run this inside the Kali guest. Each installed package should have a status line containing “install ok installed”. A missing package or a partial installation deserves a closer look.",
+      "command": "dpkg-query -W -f='${Package} ${Status}\\n' virtualbox-guest-utils virtualbox-guest-x11",
+      "action": "If the desktop integration package is missing, review Kali’s Guest Additions instructions for your release. Avoid mixing a downloaded installer with distribution packages. Save work before restarting the guest.",
+      "verify": "After signing back in, try moving the pointer across the VM boundary and resizing the window.",
+      "lesson": "virtualbox",
+      "references": [
+        {
+          "name": "Kali VirtualBox Guest Additions",
+          "url": "https://www.kali.org/docs/virtualization/install-virtualbox-guest-additions/"
+        },
+        {
+          "name": "Debian package status manual",
+          "url": "https://manpages.debian.org/trixie/dpkg/dpkg-query.1.en.html"
+        }
+      ]
+    },
+    {
+      "id": "vmware-tools",
+      "question": "VMware resizing or copy and paste stopped working. What should I inspect?",
+      "keywords": "clipboard guest integration isolation open vm tools desktop",
+      "inspect": "Check both packages inside the guest. The desktop component supports the graphical session. A package version alone cannot confirm that integration is running.",
+      "command": "dpkg-query -W -f='${Package} ${Status}\\n' open-vm-tools open-vm-tools-desktop",
+      "action": "Review the host’s guest isolation settings and the desktop package status. If the component is missing, use the Kali instructions for VMware Tools. Keep sharing disabled when you do not need it.",
+      "verify": "After a fresh desktop login, resize the window. If sharing is permitted, test a harmless word between two text editors.",
+      "lesson": "vmware",
+      "references": [
+        {
+          "name": "Kali VMware Tools",
+          "url": "https://www.kali.org/docs/virtualization/install-vmware-guest-tools/"
+        },
+        {
+          "name": "Debian package status manual",
+          "url": "https://manpages.debian.org/trixie/dpkg/dpkg-query.1.en.html"
+        }
+      ]
+    },
+    {
+      "id": "clipboard",
+      "question": "Why does the VirtualBox shared clipboard work in only one direction?",
+      "keywords": "copy paste bidirectional host guest clipboard terminal",
+      "inspect": "Check the VM’s Shared Clipboard setting. Host to Guest and Guest to Host allow opposite directions. Test between text editors before trying a terminal shortcut.",
+      "action": "With Guest Additions available, select only the direction you need for this exercise. Never use passwords or confidential text for testing. Turn sharing off again when finished.",
+      "verify": "A sample word crosses in the allowed direction. If editor paste works, check the terminal’s own Paste menu.",
+      "lesson": "virtualbox",
+      "references": [
+        {
+          "name": "Oracle Guest Additions",
+          "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/guestadditions.html"
+        }
+      ]
+    }
+  ]
+},
+{
+  "category": "Boot & recovery",
+  "items": [
+    {
+      "id": "black-screen",
+      "question": "Kali boots to a black screen. Is it a display problem?",
+      "keywords": "blank screen black cursor xfce login display manager",
+      "inspect": "Note the last visible stage. A firmware message before Linux starts and a blank desktop after login point to different places. If you already have a guest console, inspect the display manager on a systemd desktop.",
+      "command": "systemctl --no-pager status display-manager\njournalctl -b -u display-manager -n 15 --no-pager",
+      "action": "For a failed display manager, read its recent journal entries. If the screen went blank after changing VM display settings, return only the changed option to its recorded value with the VM powered off. Avoid repeated forced resets.",
+      "verify": "The login screen appears and a graphical session opens. A running service alone cannot prove that the screen works.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "systemctl manual",
+          "url": "https://man7.org/linux/man-pages/man1/systemctl.1.html"
+        }
+      ]
+    },
+    {
+      "id": "boot-device",
+      "question": "What does “No bootable medium found” mean?",
+      "keywords": "no boot device operating system not found hard disk EFI BIOS",
+      "inspect": "This message normally appears before Kali starts. With the VM off, inspect its storage attachments and boot order. Check that the original virtual disk still exists on the host.",
+      "action": "Reopen the original VM configuration if you selected a blank machine. Revert a recent boot-order change only if you know the original setting. If a disk or snapshot file is missing, preserve the folder and stop.",
+      "verify": "The guest reaches its usual boot menu or login prompt using the expected disk.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "Oracle VM settings and snapshots",
+          "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html"
+        }
+      ]
+    },
+    {
+      "id": "installer-loop",
+      "question": "Why does the installer start again after a reboot?",
+      "keywords": "install loop iso dvd boot order virtualbox",
+      "inspect": "Look at the virtual optical drive and confirm whether installation actually finished. The installer image may still be the first boot device.",
+      "action": "After a successful installation and normal shutdown, disconnect the installer ISO from the virtual optical drive. Leave the virtual hard disk attached. For a prebuilt VM, open its original configuration.",
+      "verify": "Start once with the optical drive empty. If no operating system is found, check the existing disk before attempting another install.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "Oracle VM settings and snapshots",
+          "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html"
+        }
+      ]
+    },
+    {
+      "id": "failed-units",
+      "question": "Kali reports a failed service during startup. Where do I start?",
+      "keywords": "boot error systemd degraded units emergency mode",
+      "inspect": "On a systemd guest, read the failed unit names and messages from this boot. The second command selects errors and higher priorities. Your account may see only some entries.",
+      "command": "systemctl --failed --no-pager\njournalctl -b -p err -n 20 --no-pager",
+      "action": "Match the unit name and timestamp with the symptom. Investigate the earliest related error before changing a service. For disk or filesystem errors, preserve important data and seek recovery guidance before writing to the disk.",
+      "verify": "You can identify the affected unit and first relevant message. A clean list only describes the current unit state.",
+      "lesson": "practical-labs#lab-journal",
+      "references": [
+        {
+          "name": "journalctl manual",
+          "url": "https://man7.org/linux/man-pages/man1/journalctl.1.html"
+        }
+      ]
+    },
+    {
+      "id": "previous-boot",
+      "question": "Can I read the log from the previous boot?",
+      "keywords": "startup journalctl empty logs systemd restart history",
+      "inspect": "List retained boots. Index 0 is the current boot and −1 is the previous recorded boot. The list depends on journal retention and read access.",
+      "command": "journalctl --list-boots --no-pager\njournalctl -b -1 -n 20 --no-pager",
+      "action": "Use the second command only if the previous boot exists. If it is missing, note the time of the symptom and collect relevant messages during the next occurrence. Avoid publishing raw logs.",
+      "verify": "The timestamps match the earlier session. An empty result can mean that the records were never retained.",
+      "lesson": "practical-labs#lab-journal",
+      "references": [
+        {
+          "name": "journalctl manual",
+          "url": "https://man7.org/linux/man-pages/man1/journalctl.1.html"
+        }
+      ]
+    },
+    {
+      "id": "snapshot",
+      "question": "Can I restore a snapshot without losing my newer files?",
+      "keywords": "revert rollback snapshot manager backup restore virtualbox vmware",
+      "inspect": "Identify the exact VM, snapshot name and timestamp. List work created since that point. A restore can discard subsequent changes on the included virtual disks.",
+      "action": "Back up recent work outside the VM and verify that the copy opens. If you only need one file, use an independent file backup. Practice a full restore only in a disposable guest using Lab 12.",
+      "verify": "After recovery, check a known baseline file and confirm your separate copy of newer work is still readable.",
+      "lesson": "practical-labs#lab-snapshot",
+      "references": [
+        {
+          "name": "Oracle VM settings and snapshots",
+          "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html"
+        }
+      ]
+    }
+  ]
+},
+{
+  "category": "Desktop & input",
+  "items": [
+    {
+      "id": "resolution",
+      "question": "Why is the screen resolution stuck at a low value?",
+      "keywords": "small screen tiny window display xfce graphics auto resize",
+      "inspect": "Open Xfce Settings → Display. Select the active monitor and inspect the offered resolutions. If the guest stays small while the host window grows, check the VM’s auto-resize option.",
+      "action": "Choose an available resolution and apply it. Confirm only if the display remains readable. If larger modes never appear, inspect the guest integration package for your virtualization platform.",
+      "verify": "Resize the VM window and reopen Display. Check the reported resolution and confirm the panel is fully visible.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "Xfce display settings",
+          "url": "https://docs.xfce.org/xfce/xfce4-settings/display"
+        }
+      ]
+    },
+    {
+      "id": "greek-keyboard",
+      "question": "How do I switch between Greek and English in Xfce?",
+      "keywords": "greek keyboard layout el gr us english language input switch ελληνικά ελληνικα πληκτρολόγιο πληκτρολογιο",
+      "inspect": "Open Settings Manager → Keyboard → Layout. If the list is locked, clear Use system defaults. Keep the existing working layout while adding the other one.",
+      "action": "Add Greek and an English layout that matches your physical keyboard. Select a layout-switching shortcut if offered, or use the Keyboard Layouts panel plugin. Test in a text editor with ordinary letters.",
+      "verify": "Type a short word in each alphabet, switch back and check punctuation. The login screen may have a separate layout.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "Xfce keyboard settings",
+          "url": "https://docs.xfce.org/xfce/xfce4-settings/keyboard"
+        }
+      ]
+    },
+    {
+      "id": "keyboard-shortcut",
+      "question": "The keyboard shortcut changes the host language instead of Kali. Why?",
+      "keywords": "keyboard layout host key shortcut capture input virtualbox greek",
+      "inspect": "Click inside the VM and watch the layout indicators on both systems. Test the guest’s layout selector with the mouse. If it switches correctly, the layouts themselves are available.",
+      "action": "Choose a guest shortcut that the host and the VM manager do not already use. Keep the VM’s host key available to release keyboard capture.",
+      "verify": "The guest indicator changes while the host indicator stays put. Test both layouts inside a guest text editor.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "Xfce Keyboard Layouts plugin",
+          "url": "https://docs.xfce.org/panel-plugins/xfce4-xkb-plugin/start"
+        }
+      ]
+    },
+    {
+      "id": "locale",
+      "question": "Why are menus or dates in the wrong language after changing the keyboard?",
+      "keywords": "greek locale lang lc time utf8 language regional date",
+      "inspect": "Read LANG and LC_TIME in the current terminal. Keyboard layouts determine which characters you type. Locale settings influence messages, date formats and sorting.",
+      "command": "locale\nlocale -a",
+      "action": "If typing is correct, leave the keyboard alone. Compare your session language with your preferred regional settings. Check the available locales before choosing one and sign out normally after a session change.",
+      "verify": "Open a new terminal and compare the reported locale with the date format in the application you use.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "locale manual",
+          "url": "https://man7.org/linux/man-pages/man1/locale.1.html"
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "question": "Why is there no sound in the Kali VM?",
+      "keywords": "audio silent speakers headphones volume mute microphone playback",
+      "inspect": "Play a familiar local audio file at low volume. Inspect the guest mixer and the host output separately. In a compatible PulseAudio mixer, look for a playback stream while the file plays.",
+      "action": "If only one application is silent, check that stream’s mute switch and destination. If no guest output appears, shut down normally and inspect whether the VM has an enabled sound device. Avoid replacing the audio stack as a first step.",
+      "verify": "The intended output plays the test clip and the guest volume control responds.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "Debian volume control manual",
+          "url": "https://manpages.debian.org/trixie/pavucontrol/pavucontrol.1.en.html"
+        },
+        {
+          "name": "Xfce audio plugin",
+          "url": "https://docs.xfce.org/panel-plugins/xfce4-pulseaudio-plugin/start"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "question": "Why is my clock wrong after resuming the VM?",
+      "keywords": "time timezone date wrong clock ntp synchronization",
+      "inspect": "Compare guest local time, universal time and time zone with the host. On a systemd guest, check whether clock synchronization is active.",
+      "command": "date -Is\ntimedatectl status",
+      "action": "If universal time agrees but local time differs by hours, review the selected time zone. If universal time also differs, verify the host clock and guest synchronization before troubleshooting time-sensitive downloads.",
+      "verify": "Check the time again after the guest settles. Verify the date as well as the hour.",
+      "lesson": "first-boot",
+      "references": [
+        {
+          "name": "timedatectl manual",
+          "url": "https://man7.org/linux/man-pages/man1/timedatectl.1.html"
+        }
+      ]
+    }
+  ]
+},
+{
+  "category": "Network & DNS",
+  "items": [
+    {
+      "id": "offline",
+      "question": "Windows is online but Kali has no internet. What should I check first?",
+      "keywords": "offline disconnected nat host only virtualbox vmware adapter network cable",
+      "inspect": "Check whether the installation lesson intentionally disconnected the guest. Compare the virtual cable setting with the device state inside Kali. A working host connection says little about the guest adapter. If nmcli is missing, use the ip output and check which service manages networking.",
+      "command": "nmcli device status\nip -brief address show",
+      "action": "If the exercise calls for internet access, choose the intended adapter and NAT mode for a normal outbound connection. Keep an intentionally isolated lab disconnected. Change one setting at a time.",
+      "verify": "The guest reports a connected device and an address on that interface. Check routing separately before concluding that internet access works.",
+      "lesson": "networking",
+      "references": [
+        {
+          "name": "Oracle virtual networking",
+          "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html"
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "question": "Why does Kali show Ethernet when my laptop uses Wi-Fi?",
+      "keywords": "wireless wlan0 ethernet eth0 enp0s3 virtual nic",
+      "inspect": "Compare the VM hardware list with the guest’s interfaces. A virtual machine often receives a virtual Ethernet adapter even when the host uses a wireless link.",
+      "command": "ip -brief link show",
+      "action": "For ordinary guest connectivity, use the virtual adapter that the hypervisor provides. Avoid installing random Wi-Fi drivers just because the host interface has a different name.",
+      "verify": "The device listed by Kali matches a virtual adapter. Its name may differ from an example in a tutorial.",
+      "lesson": "networking",
+      "references": [
+        {
+          "name": "Oracle virtual networking",
+          "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html"
+        }
+      ]
+    },
+    {
+      "id": "no-address",
+      "question": "Why do I see only 127.0.0.1 or a 169.254 address?",
+      "keywords": "loopback dhcp link local no ipv4 lease address",
+      "inspect": "Look for a non-loopback interface. The 127 range belongs to the local machine. A 169.254 address is link-local and may appear when the expected IPv4 lease is unavailable.",
+      "command": "ip -brief -4 address show\nnmcli connection show --active",
+      "action": "Confirm the virtual cable is connected and that the intended connection profile uses automatic IPv4 if the network supplies DHCP. A deliberately static or isolated network may behave differently.",
+      "verify": "A non-loopback interface has an address appropriate for your network. Do not copy the example IP from another guest.",
+      "lesson": "network-calculators#subnet",
+      "references": [
+        {
+          "name": "ip-address manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip-address.8.html"
+        }
+      ]
+    },
+    {
+      "id": "default-route",
+      "question": "The guest has an IP address but no default gateway. Is that a fault?",
+      "keywords": "network unreachable route missing gateway host only nat",
+      "inspect": "Read the route list. A default line normally names a device and often a gateway. A connected network route alone can be sufficient for an isolated exercise.",
+      "command": "ip -4 route show\nip -4 route show default",
+      "action": "Compare the active profile with the chosen VM mode. A host-only network may intentionally lack an outbound route. For ordinary NAT use, review the automatic network configuration before adding any manual gateway.",
+      "verify": "If an outbound route is expected, its dev field matches the intended interface. A default route alone does not establish DNS health.",
+      "lesson": "practical-labs#lab-network",
+      "references": [
+        {
+          "name": "ip-route manual",
+          "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+        }
+      ]
+    },
+    {
+      "id": "dns",
+      "question": "What does “Temporary failure resolving” mean during an update?",
+      "keywords": "dns apt could not resolve host name resolution repository mirror failure",
+      "inspect": "First check whether the guest has an address and route. Then inspect the DNS entries reported by NetworkManager. On systems with a local resolver, a loopback nameserver can be intentional.",
+      "command": "ip -4 route show\nnmcli -f GENERAL.DEVICE,IP4.DNS,IP6.DNS device show",
+      "action": "If DNS settings are absent or unexpected, review the active profile and any required VPN. Do not overwrite a managed resolver file or replace an approved DNS server at random.",
+      "verify": "Retry the original approved operation once the intended network is available. If only one name still fails, verify its spelling against the official source.",
+      "lesson": "networking",
+      "references": [
+        {
+          "name": "NetworkManager manual",
+          "url": "https://networkmanager.dev/docs/api/latest/nmcli.html"
+        },
+        {
+          "name": "Resolver configuration",
+          "url": "https://man7.org/linux/man-pages/man5/resolv.conf.5.html"
+        }
+      ]
+    },
+    {
+      "id": "networkmanager",
+      "question": "Why does nmcli say NetworkManager is not running?",
+      "keywords": "nmcli unmanaged unavailable service wsl container network manager",
+      "inspect": "Find out whether this is a full Kali desktop, WSL or a container. The ip command can display local interface state even when NetworkManager is absent.",
+      "command": "ip -brief address show\nsystemctl --no-pager status NetworkManager",
+      "action": "On a systemd desktop, inspect the service status and recent messages. An inactive or missing service can be normal on WSL. In a managed environment, check which component supplies networking before trying to start a second manager.",
+      "verify": "You can identify the network manager in use. For NetworkManager desktops, confirm that nmcli can report device state again.",
+      "lesson": "networking",
+      "references": [
+        {
+          "name": "NetworkManager manual",
+          "url": "https://networkmanager.dev/docs/api/latest/nmcli.html"
+        }
+      ]
+    }
+  ]
+},
+{
+  "category": "APT & updates",
+  "items": [
+    {
+      "id": "package-missing",
+      "question": "Why does APT say “Unable to locate package”?",
+      "keywords": "apt install tree package not found no installation candidate cache",
+      "inspect": "Check the spelling and distinguish the package name from the command it provides. The example uses tree. A missing candidate can reflect incomplete indexes or the enabled repositories.",
+      "command": "apt-cache policy tree",
+      "action": "Read the last package-list refresh for errors. Correct any network or repository issue before following the official Kali update procedure. Avoid adding another distribution’s repository to get one package.",
+      "verify": "Repeat the query. A candidate version means the local cache now has an available version for the package.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "APT cache manual",
+          "url": "https://manpages.debian.org/trixie/apt/apt-cache.8.en.html"
+        }
+      ]
+    },
+    {
+      "id": "repositories",
+      "question": "Which repository should a Kali Rolling guest use?",
+      "keywords": "sources.list deb822 kali rolling http.kali.org duplicate sources repository deb",
+      "inspect": "Review the main source file and .list or .sources entries under sources.list.d. This search also sees matching backups under /etc/apt. Ignore inactive files and stanzas marked Enabled: no. Keep custom repository details private.",
+      "command": "grep -rhE --include='sources.list' --include='*.list' --include='*.sources' '^[[:space:]]*(deb[[:space:]]|Types:|URIs:|Suites:|Components:|Enabled:)' /etc/apt",
+      "action": "Compare the suite and components with Kali’s current reference for your chosen branch. A normal Rolling installation uses kali-rolling. Back up configuration before an edit. Avoid combining Kali, Debian and Ubuntu package sources.",
+      "verify": "Each intended source appears once with the expected suite. A successful package-list refresh should produce no duplicate-target warning.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "Kali repository configuration",
+          "url": "https://www.kali.org/docs/general-use/kali-apt-sources/"
+        },
+        {
+          "name": "Debian repository file formats",
+          "url": "https://manpages.debian.org/trixie/apt/sources.list.5.en.html"
+        }
+      ]
+    },
+    {
+      "id": "apt-lock",
+      "question": "APT cannot get the dpkg lock. Should I delete the lock file?",
+      "keywords": "could not get lock lock-frontend resource temporarily unavailable dpkg busy",
+      "inspect": "Read the process ID in the error. Check whether a package manager or desktop updater is still working. The list below samples common process names. An empty list cannot rule out another lock owner. A lock file may remain even when no process owns its lock.",
+      "command": "ps -C apt,apt-get,dpkg,unattended-upgr -o pid,etime,comm",
+      "action": "Let an active operation finish and close duplicate package frontends normally. Never delete the lock files. If the owner appears stuck, record the error and consult the Debian dpkg guidance before intervening.",
+      "verify": "Once the owning process has finished, the original package action can acquire the lock normally.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "Debian dpkg FAQ",
+          "url": "https://wiki.debian.org/Teams/Dpkg/FAQ"
+        }
+      ]
+    },
+    {
+      "id": "signature",
+      "question": "What should I do about an invalid signature or missing repository key?",
+      "keywords": "no_pubkey gpg error expired signature keyring public key apt secure repository not signed",
+      "inspect": "Stop the update. Note which repository failed and compare its address with the expected source. Check the system date and the installed Kali keyring package.",
+      "command": "date -Is\ndpkg-query -W kali-archive-keyring",
+      "action": "Use current instructions from Kali for a confirmed Kali repository. A third-party repository needs guidance from its own publisher. Never bypass signature checks or import an arbitrary key from a forum.",
+      "verify": "A fresh index update must authenticate the intended source without a signature warning before you install anything.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "APT authentication manual",
+          "url": "https://manpages.debian.org/trixie/apt/apt-secure.8.en.html"
+        },
+        {
+          "name": "Kali repository configuration",
+          "url": "https://www.kali.org/docs/general-use/kali-apt-sources/"
+        }
+      ]
+    },
+    {
+      "id": "interrupted",
+      "question": "An update stopped halfway through. What state is dpkg in?",
+      "keywords": "dpkg was interrupted partially installed unconfigured packages audit",
+      "inspect": "Wait until no update process is active. Inspect package database consistency and the free space on the root filesystem. Keep the first meaningful error from the interrupted run.",
+      "command": "dpkg --audit\ndf -h /",
+      "action": "If storage was exhausted, address that first. Review any packages named by the audit before following the specific recovery instructions for that failure. Take a verified backup before repairs.",
+      "verify": "After the issue is resolved, the audit reports no incomplete packages. A quiet audit does not establish that repositories are reachable.",
+      "lesson": "practical-labs#lab-packages",
+      "references": [
+        {
+          "name": "Debian dpkg manual",
+          "url": "https://manpages.debian.org/trixie/dpkg/dpkg.1.en.html"
+        }
+      ]
+    },
+    {
+      "id": "dependencies",
+      "question": "Why does an upgrade propose removals or report unmet dependencies?",
+      "keywords": "apt broken dependencies held packages full-upgrade simulation remove",
+      "inspect": "Preview the proposed transaction and read the complete summary. A simulation runs against the currently available package metadata. A normal account may have limited access to some configuration.",
+      "command": "apt-get -s dist-upgrade",
+      "action": "Pause if an essential desktop or kernel package would disappear unexpectedly. Check the chosen branch, mixed sources and unresolved earlier errors. Do not approve a large removal list just to get past the prompt.",
+      "verify": "You can account for the proposed changes before applying any upgrade. This preview alone installs and removes nothing.",
+      "lesson": "package-management#apt-builder",
+      "references": [
+        {
+          "name": "APT simulation options",
+          "url": "https://manpages.debian.org/trixie/apt/apt-get.8.en.html"
+        },
+        {
+          "name": "Kali update procedure",
+          "url": "https://www.kali.org/docs/general-use/updating-kali/"
+        }
+      ]
+    }
+  ]
+},
+{
+  "category": "Files & terminal",
+  "items": [
+    {
+      "id": "permission-denied",
+      "question": "Why does saving a file return “Permission denied”?",
+      "keywords": "permission denied access write owner group chmod directory",
+      "inspect": "Check your effective account, current directory and directory permissions. Saving an existing document may also require creating a temporary file beside it.",
+      "command": "whoami\npwd\nls -ld . \"$HOME\"",
+      "action": "Compare the file’s owner and mode with the directory’s write and search permissions. For your own notes, choose a writable location under your home folder. Ask the administrator before changing shared permissions.",
+      "verify": "Save a disposable note in your own folder and reopen it. Avoid broad recursive permission changes.",
+      "lesson": "permissions#chmod",
+      "references": [
+        {
+          "name": "Linux path resolution",
+          "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+        },
+        {
+          "name": "Linux file mode manual",
+          "url": "https://man7.org/linux/man-pages/man1/chmod.1.html"
+        }
+      ]
+    },
+    {
+      "id": "command-not-found",
+      "question": "Why does the terminal say “command not found”?",
+      "keywords": "zsh bash command not found path missing executable which",
+      "inspect": "Check the spelling and use the shell’s command lookup. The example tests tree. No output usually means this shell cannot find that name.",
+      "command": "command -v tree\napt-cache policy tree",
+      "action": "Compare the command name with its documented package and installation location. Check whether you opened the expected shell or Python environment. Never add the current directory to your search path as a shortcut.",
+      "verify": "The lookup prints the expected executable path or identifies a known shell command in the intended environment.",
+      "lesson": "linux-commands",
+      "references": [
+        {
+          "name": "Debian Bash manual",
+          "url": "https://manpages.debian.org/trixie/bash/bash.1.en.html"
+        }
+      ]
+    },
+    {
+      "id": "wrong-path",
+      "question": "The file exists. Why do I get “No such file or directory”?",
+      "keywords": "no such file or directory folder spaces hidden uppercase filename case relative path",
+      "inspect": "Read the working directory and list entries, including hidden names. Compare the spelling and capitalization of each path component with the name in your file manager.",
+      "command": "pwd\nls -A",
+      "action": "Use the correct starting directory. Put double quotes around paths containing spaces. In the file manager, compare the full location with the terminal path. Lab 15 demonstrates a one-letter error.",
+      "verify": "The intended path works without changing file ownership or adding privileges.",
+      "lesson": "practical-labs#lab-troubleshoot",
+      "references": [
+        {
+          "name": "Linux path resolution",
+          "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+        }
+      ]
+    },
+    {
+      "id": "disk-full",
+      "question": "How do I find out which filesystem is full?",
+      "keywords": "no space left on device storage disk full insufficient space apt partition",
+      "inspect": "Compare the available space for the system, your home directory and the package cache. Several paths may live on one filesystem. The final command estimates your own files on this filesystem and may take time.",
+      "command": "df -h / \"$HOME\" /var/cache/apt\ndu -shx \"$HOME\"",
+      "action": "Review large personal downloads first and verify a backup before moving anything. Check host free space separately for a growing virtual disk. Leave system files and VM snapshot files alone.",
+      "verify": "Run the disk check again and confirm that available space increased on the filesystem that reported the error.",
+      "lesson": "practical-labs#lab-resources",
+      "references": [
+        {
+          "name": "Linux disk usage manual",
+          "url": "https://man7.org/linux/man-pages/man1/df.1.html"
+        },
+        {
+          "name": "Linux directory usage manual",
+          "url": "https://man7.org/linux/man-pages/man1/du.1.html"
+        }
+      ]
+    },
+    {
+      "id": "inodes",
+      "question": "Why does “No space left on device” appear when gigabytes are free?",
+      "keywords": "inode inodes quota many small files disk space",
+      "inspect": "Compare the free block count with the free inode count. On filesystems with a fixed inode supply, many small files can exhaust file entries while storage blocks remain.",
+      "command": "df -h .\ndf -i .",
+      "action": "If IFree is zero, review which of your own applications is producing many files and use its documented cleanup method. If both counts look healthy, check for a user quota or a different destination mount.",
+      "verify": "The affected filesystem has available storage and free file entries. Some filesystems do not expose meaningful inode totals.",
+      "lesson": "linux-commands",
+      "references": [
+        {
+          "name": "Linux disk usage manual",
+          "url": "https://man7.org/linux/man-pages/man1/df.1.html"
+        }
+      ]
+    },
+    {
+      "id": "read-only",
+      "question": "Why is a folder read-only even though I own it?",
+      "keywords": "read-only file system ro mount writable filesystem shared folder",
+      "inspect": "Check the mount options for the current directory. An ro option means the filesystem is mounted read-only. Ownership alone cannot change that.",
+      "command": "findmnt -T . -o TARGET,FSTYPE,OPTIONS",
+      "action": "For a read-only image or shared folder, save your work to a writable practice directory. If a normal disk unexpectedly became read-only, stop writing, preserve data and review storage errors before repairs.",
+      "verify": "Confirm the intended destination is on a writable mount. Do not force a remount after a disk error.",
+      "lesson": "linux-commands",
+      "references": [
+        {
+          "name": "findmnt manual",
+          "url": "https://man7.org/linux/man-pages/man8/findmnt.8.html"
+        }
+      ]
+    }
+  ]
+},
+{
+  "category": "Python environments",
+  "items": [
+    {
+      "id": "externally-managed",
+      "question": "Why does pip report an “externally-managed-environment”?",
+      "keywords": "pep 668 pip install python externally managed system packages break system packages",
+      "inspect": "Check which interpreter and pip you selected. Kali manages the system Python installation through its package manager. The protection helps prevent conflicting package versions.",
+      "command": "command -v python3\npython3 -m pip --version",
+      "action": "Look for a Kali package first. For a separate command-line application consider pipx. For a project dependency use a dedicated virtual environment. Avoid overriding the protection or running pip as root.",
+      "verify": "Your project uses its own interpreter or the application has its own environment. The system interpreter remains under distribution management.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "Kali Python package guidance",
+          "url": "https://www.kali.org/docs/general-use/python3-external-packages/"
+        }
+      ]
+    },
+    {
+      "id": "venv-create",
+      "question": "Creating a virtual environment fails with an ensurepip error. What is missing?",
+      "keywords": "python3-venv python3-full venv not installed module ensurepip unavailable",
+      "inspect": "Read the Python version in the error. Check whether the distribution’s virtual environment support is available for that interpreter. A candidate and an installed version are different fields.",
+      "command": "python3 --version\napt-cache policy python3-venv",
+      "action": "For the default Kali interpreter, follow Kali’s virtual environment guidance for the required support package. If you selected another Python version, check its matching support package. Retry in a fresh directory after fixing the prerequisite.",
+      "verify": "A newly created environment should contain its own bin/python executable. Preserve existing project files when choosing the directory.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "Kali Python package guidance",
+          "url": "https://www.kali.org/docs/general-use/python3-external-packages/"
+        }
+      ]
+    },
+    {
+      "id": "venv-active",
+      "question": "My virtual environment disappeared when I opened a new terminal. Was it deleted?",
+      "keywords": "activate deactivate venv .venv lost prompt shell python interpreter",
+      "inspect": "Activation changes the current shell. Check the selected interpreter and compare its environment prefix with the base Python prefix. This test assumes you normally use python3.",
+      "command": "python3 -c 'import sys; print(sys.executable); print(sys.prefix != sys.base_prefix)'",
+      "action": "Return to the trusted project directory and select the existing environment in your editor or shell. You can also invoke its bin/python directly. Do not source activation files from unknown projects.",
+      "verify": "For a standard venv, the two prefixes differ when you use its interpreter. The folder can still exist when your new shell selects system Python.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "Python virtual environments",
+          "url": "https://docs.python.org/3/library/venv.html"
+        }
+      ]
+    },
+    {
+      "id": "module-not-found",
+      "question": "Why do I get ModuleNotFoundError after installing a package?",
+      "keywords": "no module named import python pip module not found site packages ide",
+      "inspect": "Compare the interpreter in your editor with the path printed in your terminal. Use that interpreter’s pip to check the package location. The example uses requests and does not import it.",
+      "command": "python3 -c 'import sys; print(sys.executable)'\npython3 -m pip show requests",
+      "action": "A package-not-found warning is useful evidence about that environment. If the package is present elsewhere, select the intended project environment. Check the project’s documented import name because it can differ from the package name. Avoid installing duplicate copies system-wide.",
+      "verify": "The expected interpreter and package location belong to the same project environment. Rerun your trusted project’s original import check there.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "pip show manual",
+          "url": "https://pip.pypa.io/en/stable/cli/pip_show/"
+        },
+        {
+          "name": "Python module search path",
+          "url": "https://docs.python.org/3/tutorial/modules.html"
+        }
+      ]
+    },
+    {
+      "id": "pipx-path",
+      "question": "pipx lists an application, but its command is missing. Why?",
+      "keywords": "pipx command not found ensurepath shell path user bin",
+      "inspect": "Read the executable names listed by pipx. A package can expose a differently named command. Compare the application directory with the directories in your shell’s PATH. Keep local paths private.",
+      "command": "pipx list\nprintf '%s\\n' \"$PATH\"",
+      "action": "If pipx itself is missing, review the Python package lesson first. If only the documented application directory is absent, review what pipx ensurepath changes before using it. Open a fresh shell after an approved configuration change.",
+      "verify": "Use command -v followed by the exact application name. It should resolve to the expected user application directory.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "Debian pipx manual",
+          "url": "https://manpages.debian.org/trixie/pipx/pipx.1.en.html"
+        }
+      ]
+    },
+    {
+      "id": "pip-conflict",
+      "question": "How can I check for incompatible Python dependencies?",
+      "keywords": "pip check conflicting requirements broken dependencies versions venv",
+      "inspect": "Use the interpreter for the affected project environment. Read the names and version constraints in each reported conflict before changing anything.",
+      "command": "python3 -m pip check",
+      "action": "Compare the report with the project’s declared dependencies. Reproduce the intended versions in a new isolated environment and keep the original until the project works. Avoid upgrading every package at once.",
+      "verify": "A clean pip check means installed packages satisfy the dependency requirements it examined. Run the project’s own tests to confirm behavior.",
+      "lesson": "package-management",
+      "references": [
+        {
+          "name": "pip check manual",
+          "url": "https://pip.pypa.io/en/stable/cli/pip_check/"
+        }
+      ]
+    }
+  ]
+}
+]

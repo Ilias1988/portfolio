@@ -1,0 +1,271 @@
+---
+import tools from '../data/kali/tools.json';
+
+const icons = {
+  'Files & archives':'M3 6h7l2 3h9v11H3z M3 6V4h7l2 2h7v3',
+  'Notes & desktop':'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h4',
+  'Terminal':'M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4',
+  'Development':'M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16',
+  'System':'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
+  'Storage':'M3 14l3-10h12l3 10v6H3z M3 14h18 M7 17h1 M11 17h1',
+  'Web & downloads':'M12 3v12 M7 10l5 5 5-5 M4 15v5h16v-5',
+  'Devices':'M3 4h18v12H3z M12 16v4 M7 20h10',
+  'Kali packages':'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5',
+};
+const groups = new Map<string, typeof tools>();
+const categories = Object.entries(icons).map(([name, path]) => ({
+  name, path, count: tools.filter(tool => tool.category === name).length,
+}));
+for (const tool of tools) {
+  const initial = tool.name[0].toUpperCase();
+  if (!groups.has(initial)) groups.set(initial, []);
+  groups.get(initial)!.push(tool);
+}
+const reviewed = tools.filter(tool => tool.description).length;
+const beginner = tools.filter(tool => tool.beginner).length;
+---
+<section id="directory" aria-label="Kali Linux project directory" tabindex="-1">
+  <div id="kali-controls" hidden>
+    <div class="fields">
+      <label>Search projects
+        <input id="kali-search" type="search" autocomplete="off" spellcheck="false" placeholder="Name or description" />
+      </label>
+      <label>Interface
+        <select id="kali-interface">
+          <option value="">All interfaces</option>
+          <option value="GUI">Graphical (GUI)</option>
+          <option value="CLI">Command line (CLI)</option>
+          <option value="TUI">Text-based (TUI)</option>
+        </select>
+      </label>
+    </div>
+    <div class="filters">
+      <label><input id="kali-starter" type="checkbox"/> Beginner picks ({beginner})</label>
+      <label><input id="kali-reviewed" type="checkbox"/> With descriptions ({reviewed})</label>
+      <label><input id="kali-favorites" type="checkbox"/> Favorites (<span id="kali-saved">0</span>)</label>
+    </div>
+    <details id="kali-categories">
+      <summary>Category <span id="kali-selected">All categories</span></summary>
+      <div role="group" aria-label="Filter by category">
+        {categories.map(({name,path,count}) => (
+          <button type="button" data-category={name} aria-pressed="false">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={path}/></svg>
+            {name}<span>{count}</span>
+          </button>
+        ))}
+      </div>
+    </details>
+    <p class="help">Search all {tools.length} names and {reviewed} descriptions. Try “notes” or “archive”. Categories and interfaces use reviewed labels only. Select the same category twice to clear it.</p>
+    <p class="help" id="kali-storage">Use the star to save a project in this browser.</p>
+    <div class="result-line">
+      <output id="kali-count" aria-live="polite" aria-atomic="true">{tools.length} projects</output>
+      <button type="button" id="kali-clear">Clear filters</button>
+    </div>
+  </div>
+  <noscript>Browse the complete list by letter. Enable JavaScript for filters and favorites.</noscript>
+  <nav id="kali-az" aria-label="Kali tools by initial">
+    {[...groups.keys()].map(letter => <a href={'#kr-letter-'+letter}>{letter}</a>)}
+  </nav>
+  <div id="kali-empty" hidden>
+    <h2>No matching projects</h2>
+    <p></p><button type="button">Show all projects</button>
+  </div>
+  <div id="kali-list">
+    {[...groups].map(([letter, items]) =>
+      <section>
+        <div class="group-title">
+          <h2 id={'kr-letter-'+letter} tabindex="-1">{letter}</h2>
+          <span>{items.length}</span>
+          <a href="#directory">Back to search ↑</a>
+        </div>
+        <ul>
+          {items.map(({name,url,category,description,ui,beginner}) =>
+            <li data-topic={category} data-ui={ui} data-starter={beginner ? '' : undefined}>
+              <div class="card-head">
+                <a href={url}>{name}</a>
+                <button type="button" aria-label={'Favorite '+name} aria-pressed="false"></button>
+              </div>
+              {description && <div class="detail">
+                <div class="tags">
+                  <span>{category}</span>{ui && <span>{ui}</span>}{beginner && <span>Beginner pick</span>}
+                </div>
+                <p>{description}</p>
+                {beginner && <p><strong>Try it</strong> {beginner}</p>}
+              </div>}
+            </li>
+          )}
+        </ul>
+      </section>
+    )}
+  </div>
+</section>
+<style is:global>
+#directory { --edge:#345064; --muted:#bad0df; --surface:#101e2b; scroll-margin-top:28px; overflow-wrap:anywhere; }
+#directory [hidden], #directory:not(.ready) .card-head button { display:none; }
+#directory button, #directory input, #directory select { font:inherit; }
+#kali-controls { border-radius:14px; padding:18px; border:1px solid var(--edge); background:var(--surface); }
+#directory .fields { display:grid; grid-template-columns: minmax(0,1fr) minmax(178px,32%); gap:12px; }
+#directory label { margin:0; color:#e4f0fb; font-size:.9rem; font-weight:500; }
+#directory input[type=search], #directory select { display:block; background:#081520; color:white; width:100%; min-width:0; height:46px; padding:0 10px; border:1px solid #587b91; border-radius:7px; margin-top:5px; font-size:1rem; color-scheme:dark; }
+#directory input::placeholder { color:#aac0d1; }
+#directory .filters, #directory .result-line, #directory .group-title, #directory .tags { display:flex; align-items:center; flex-wrap:wrap; gap:5px 16px; }
+#directory .filters { margin:12px 0; }
+#directory .filters label { cursor:pointer; padding:6px 0; }
+#directory input[type=checkbox] { width:17px; height:17px; vertical-align:middle; margin-right:4px; }
+#kali-categories { border-block:1px solid var(--edge); margin-bottom:12px; }
+#kali-categories summary { padding:10px 0; font-size:.93rem; }
+#kali-selected { color:var(--teal); margin-left:12px; font-weight:600; }
+#kali-categories div { display:grid; gap:7px; grid-template-columns:repeat(auto-fit,minmax(min(182px,100%),1fr)); padding:4px 0 14px; }
+#kali-categories button { display:flex; align-items:center; text-align:left; gap:7px; padding:9px; font-size:.83rem; color:#e5f3fc; background:#192f40; min-height:44px; border:1px solid var(--edge); }
+#kali-categories svg { color:var(--teal); flex:none; }
+#kali-categories button span { margin-left:auto; }
+#kali-categories button[aria-pressed=true] { border-color:var(--teal); color:#09262a; background:var(--teal); font-weight:bold; }
+#kali-categories [aria-pressed=true] svg { color:inherit; }
+#directory .help { font-size:.86rem; line-height:1.55; color:var(--muted); }
+#directory .result-line { justify-content:space-between; margin-top:14px; }
+#directory output { font:500 .9rem var(--font-mono); color:var(--teal); }
+#directory #kali-clear, #kali-empty button { font-size:.88rem; font-weight:600; }
+#directory #kali-clear { background:transparent; color:var(--teal); border:1px solid #527184; padding:8px 11px; }
+#kali-az { display:flex; gap:6px; flex-wrap:wrap; margin:18px 0; }
+#kali-az a { text-align:center; font:500 .93rem/38px var(--font-mono); width:40px; background:var(--surface); border-radius:6px; border:1px solid var(--edge); }
+#directory .group-title { gap:9px; margin:26px 0 12px; }
+#directory h2 { font:600 1.4rem/1.5 var(--font-mono); margin:0; scroll-margin-top:28px; }
+#directory .group-title span { color:var(--muted); font: .87rem var(--font-mono); }
+#directory .group-title a { margin-left:auto; font-size:.83rem; padding:6px 0; }
+#kali-list ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(253px,100%),1fr)); gap:9px; list-style:none; }
+#kali-list li { min-width:0; background:var(--surface); border:1px solid var(--edge); border-radius:10px; padding:5px 7px 5px 14px; }
+#kali-list li[data-topic] { grid-column:1/-1; }
+#directory .card-head { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+#directory .card-head a { font:600 .94rem/1.55 var(--font-mono); flex:1; padding:9px 0; }
+#directory .card-head a::after { content:' ↗'; font:1rem var(--font-sans); color:#a0b7ca; }
+#directory .card-head button { padding:0; width:42px; height:42px; flex:none; color:var(--muted); background:none; font:1.55rem/1 'Segoe UI Symbol',sans-serif; }
+#directory .card-head button::before { content:'☆'; }
+#directory .card-head button[aria-pressed=true]::before { content:'★'; color:#ffd080; }
+#directory .card-head button:hover { background:#233e51; color:white; }
+#kali-list li:hover, #kali-list li:focus-within, #kali-az a:hover, #kali-categories button:hover, #directory #kali-clear:hover { border-color:var(--teal); }
+#directory .detail { color:#d5e4ef; font-size:.92rem; padding:2px 8px 10px 0; line-height:1.6; }
+#directory .tags { gap:6px; }
+#directory .tags span { font-size:.77rem; color:#bbdcff; background:#1c354c; border-radius:4px; padding:3px 8px; }
+#directory .tags span:first-child { color:#9cf4e6; background:#163a3c; }
+#directory .detail p, #kali-empty p { margin-top:8px; }
+#directory .detail strong { color:var(--teal); margin-right:4px; }
+#kali-empty { text-align:center; padding:26px 12px; border:1px dashed var(--edge); border-radius:12px; }
+#kali-empty button { margin-top:16px; }
+@media(max-width:600px), (min-width:801px) and (max-width:860px) {
+  #directory .fields { grid-template-columns:minmax(0,1fr); }
+  #kali-controls { padding:12px; }
+  #directory .filters { gap:2px 14px; }
+  #directory .filters label { padding:8px 0; }
+}
+</style>
+<script>
+function setupDirectory(root: HTMLElement) {
+  const search = root.querySelector<HTMLInputElement>('#kali-search')!;
+  const ui = root.querySelector<HTMLSelectElement>('#kali-interface')!;
+  const starter = root.querySelector<HTMLInputElement>('#kali-starter')!;
+  const reviewed = root.querySelector<HTMLInputElement>('#kali-reviewed')!;
+  const favorites = root.querySelector<HTMLInputElement>('#kali-favorites')!;
+  const categories = root.querySelectorAll<HTMLButtonElement>('[data-category]');
+  const categoryLabel = root.querySelector('#kali-selected')!;
+  const total = root.querySelector('#kali-count')!;
+  const savedCount = root.querySelector('#kali-saved')!;
+  const empty = root.querySelector<HTMLElement>('#kali-empty')!;
+  const storage = root.querySelector('#kali-storage')!;
+  const letters = root.querySelectorAll<HTMLAnchorElement>('#kali-az a');
+  const groups = Array.from(root.querySelectorAll<HTMLElement>('#kali-list section'), (section, i) => ({
+    section, letter: letters[i], count: section.querySelector('.group-title span')!,
+    cards: Array.from(section.querySelectorAll('li'), card => {
+      const link = card.querySelector('a')!;
+      const name = link.textContent!.trim();
+      const description = Array.from(card.querySelectorAll('.detail p'), p => p.textContent).join(' ');
+      return { card, name, text: (name + ' ' + description).toLowerCase(), star: card.querySelector('button')! };
+    }),
+  }));
+  const all = groups.flatMap(group => group.cards);
+  const known = new Set(all.map(item => item.name));
+  const key = 'kali-directory-favorites-v1';
+  let saved = new Set<string>();
+  let topic = '';
+
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let matches = 0;
+    for (const {section, letter, count, cards} of groups) {
+      let visible = 0;
+      for (const {card, name, text} of cards) {
+        const show = (!query || text.includes(query))
+          && (!topic || card.dataset.topic === topic)
+          && (!ui.value || card.dataset.ui === ui.value)
+          && (!starter.checked || card.hasAttribute('data-starter'))
+          && (!reviewed.checked || card.hasAttribute('data-topic'))
+          && (!favorites.checked || saved.has(name));
+        const hide = !show;
+        if (card.hidden !== hide) card.hidden = hide;
+        if (show) visible++;
+      }
+      count.textContent = String(visible);
+      section.hidden = letter.hidden = visible === 0;
+      matches += visible;
+    }
+    total.textContent = matches + ' of ' + all.length + ' projects';
+    empty.hidden = matches > 0;
+    if (!matches) empty.querySelector('p')!.textContent = favorites.checked && !saved.size
+      ? 'Your favorites list is empty. Select a star beside a project to save it here.'
+      : 'Try a shorter search or clear the filters to include projects without reviewed labels.';
+  }
+
+  function unavailable() {
+    storage.textContent = 'Browser storage is unavailable. Changes to favorites last only on this page.';
+  }
+  function restore() {
+    try {
+      const data: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+      saved = new Set(Array.isArray(data) ? data.filter(name => known.has(name)) : []);
+    } catch { unavailable(); }
+    savedCount.textContent = String(saved.size);
+    for (const {name, star} of all) star.setAttribute('aria-pressed', String(saved.has(name)));
+    filter();
+  }
+  for (const {name, star} of all) {
+    star.onclick = () => {
+      if (saved.has(name)) saved.delete(name);
+      else saved.add(name);
+      star.setAttribute('aria-pressed', String(saved.has(name)));
+      savedCount.textContent = String(saved.size);
+      try { localStorage.setItem(key, JSON.stringify([...saved])); }
+      catch { unavailable(); }
+      if (favorites.checked) {
+        filter();
+        (all.find(item => !item.card.hidden)?.star || favorites).focus();
+      }
+    };
+  }
+  function chooseTopic(next: string) {
+    topic = next;
+    categoryLabel.textContent = topic || 'All categories';
+    categories.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === topic)));
+    filter();
+  }
+  categories.forEach(button => {
+    button.onclick = () => chooseTopic(topic === button.dataset.category ? '' : button.dataset.category!);
+  });
+  function clearFilters() {
+    search.value = ui.value = '';
+    starter.checked = reviewed.checked = favorites.checked = false;
+    chooseTopic('');
+    search.focus();
+  }
+  root.querySelector<HTMLButtonElement>('#kali-clear')!.onclick = clearFilters;
+  empty.querySelector('button')!.onclick = clearFilters;
+  search.oninput = filter;
+  for (const control of [ui, starter, reviewed, favorites]) control.onchange = filter;
+  window.addEventListener('storage', event => { if (!event.key || event.key === key) restore(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  root.querySelector<HTMLDetailsElement>('#kali-categories')!.open = matchMedia('(min-width: 700px)').matches;
+  root.querySelector<HTMLElement>('#kali-controls')!.hidden = false;
+  root.classList.add('ready');
+  restore();
+}
+const directory = document.getElementById('directory');
+if (directory) setupDirectory(directory);
+</script>

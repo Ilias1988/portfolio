@@ -1,0 +1,452 @@
+{
+  "days": [
+    {
+      "day": 1,
+      "topic": "Choose and install",
+      "title": "Meet your Kali workspace",
+      "minutes": 15,
+      "links": [
+        "introduction",
+        "terminal"
+      ],
+      "goal": "Tell the operating system, file manager and terminal apart.",
+      "exercise": "In the training terminal, enter whoami, pwd and ls separately. Match each result to a question about the current user, location or visible files.",
+      "check": "You can identify the simulated account and its home directory, then explain why your own details may differ."
+    },
+    {
+      "day": 2,
+      "topic": "Choose and install",
+      "title": "Choose an installation route",
+      "minutes": 20,
+      "links": [
+        "editions#kali-picker",
+        "virtualbox#vm-plan",
+        "vmware#vm-plan"
+      ],
+      "goal": "Select a setup that fits your computer and study goals.",
+      "exercise": "Complete the environment selector. If you choose a virtual machine, use just one resource planner. Write down what you will reserve for the host and what the guest can use.",
+      "check": "You can name your route, explain why it fits and identify one limitation. Keep an existing working setup if you already have one."
+    },
+    {
+      "day": 3,
+      "topic": "Choose and install",
+      "title": "Prepare a practice system",
+      "minutes": 50,
+      "links": [
+        "virtualbox",
+        "vmware",
+        "first-boot"
+      ],
+      "goal": "Reach a working Kali session using one installation route.",
+      "exercise": "For a new VM, follow either installation chapter from download verification through first login. Stop on a checksum mismatch. Keep the guest offline through the initial password change. With an existing Kali setup, review its recovery plan and confirm you can open a terminal.",
+      "check": "You can sign in as your regular user and identify a recovery option. Allow extra time for downloads."
+    },
+    {
+      "day": 4,
+      "topic": "Desktop and files",
+      "title": "Connect the desktop to the shell",
+      "minutes": 20,
+      "links": [
+        "first-boot#desktop-tour",
+        "filesystem"
+      ],
+      "goal": "Recognize the same folder in two views.",
+      "exercise": "Find Thunar and Terminal Emulator in the desktop tour. Follow the first-boot folder exercise and compare the Thunar location with the path printed by pwd. On a terminal-only setup, use the tour and describe how you would open that path.",
+      "check": "You can translate a path beginning with ~/ into the matching path inside your home directory."
+    },
+    {
+      "day": 5,
+      "topic": "Desktop and files",
+      "title": "Follow a relative path",
+      "minutes": 15,
+      "links": [
+        "filesystem#explorer",
+        "practical-labs#lab-paths"
+      ],
+      "goal": "Predict the result of moving between directories.",
+      "exercise": "Locate /usr and /usr/bin in the filesystem lesson. Predict the path after moving one level up from /usr/bin. Run Lab 01 and compare the third path with your prediction.",
+      "check": "You can explain how /, .. and your home directory differ."
+    },
+    {
+      "day": 6,
+      "topic": "Desktop and files",
+      "title": "Create a note and measure it",
+      "minutes": 20,
+      "links": [
+        "filesystem#fs-practice",
+        "practical-labs#lab-create"
+      ],
+      "goal": "Understand what changes when a file receives its first line.",
+      "exercise": "Complete the directory challenges. In Lab 02, predict how many bytes the empty file and its first line will occupy. Compare your numbers with the two byte counts.",
+      "check": "You can account for the newline and explain why writing with > requires care."
+    },
+    {
+      "day": 7,
+      "topic": "Essential commands",
+      "title": "Read a command in parts",
+      "minutes": 15,
+      "links": [
+        "linux-commands",
+        "linux-commands#command-reference"
+      ],
+      "goal": "Separate a program name from its options and arguments.",
+      "exercise": "Read the three-line example. Break grep -n blue notes.txt into four parts. Find grep in the reference and mark it as a favorite. Look up a second command that reads files.",
+      "check": "You can describe the effect of removing -n and predict how many lines match blue."
+    },
+    {
+      "day": 8,
+      "topic": "Essential commands",
+      "title": "Organize working copies",
+      "minutes": 20,
+      "links": [
+        "linux-commands#command-reference",
+        "practical-labs#lab-organize"
+      ],
+      "goal": "Distinguish a copy from a move.",
+      "exercise": "Look up cp and mv. Sketch the starting and ending paths in Lab 03, then perform the exercise in its temporary folder. Use the comparison result to check the copy.",
+      "check": "You can name the remaining files and explain why the original is still present."
+    },
+    {
+      "day": 9,
+      "topic": "Essential commands",
+      "title": "Search by position",
+      "minutes": 20,
+      "links": [
+        "linux-commands",
+        "practical-labs#lab-search"
+      ],
+      "goal": "Distinguish a message that mentions a warning from a warning entry.",
+      "exercise": "Run the synthetic log exercise in Lab 04. Write down the line numbers from both searches. Circle the first word on the line that disappears.",
+      "check": "You can explain why the plain search finds three lines and the anchored search finds two."
+    },
+    {
+      "day": 10,
+      "topic": "Essential commands",
+      "title": "Build a personal reference",
+      "minutes": 15,
+      "links": [
+        "linux-commands#command-reference",
+        "practical-labs#lab-create"
+      ],
+      "goal": "Choose a command by the effect you want.",
+      "exercise": "Find pwd, ls, wc, cp and mv. Save the ones you want to practice again. Filter to favorites and sort the five examples in your notes by whether they change files.",
+      "check": "You can pick a command for counting lines and a different one for moving a file, and describe each result before using it."
+    },
+    {
+      "day": 11,
+      "topic": "Users and software",
+      "title": "Identify the current account",
+      "minutes": 15,
+      "links": [
+        "permissions",
+        "practical-labs#lab-identity"
+      ],
+      "goal": "Distinguish a user ID from a primary group and other memberships.",
+      "exercise": "Run Lab 06 in your normal account. Match the first two names, then locate the primary group in the longer list. Keep the actual names private.",
+      "check": "You can explain which line is numeric and which one lists all group memberships."
+    },
+    {
+      "day": 12,
+      "topic": "Users and software",
+      "title": "Design a private file mode",
+      "minutes": 20,
+      "links": [
+        "permissions#chmod",
+        "practical-labs#lab-permissions"
+      ],
+      "goal": "Translate read and write permissions into a numeric mode.",
+      "exercise": "In the calculator, select a regular file. Give only the owner read and write access. Predict the mode and verify it with the temporary note in Lab 05.",
+      "check": "You can explain each digit in 600 and why the owner can still read the note."
+    },
+    {
+      "day": 13,
+      "topic": "Users and software",
+      "title": "Separate package state from a plan",
+      "minutes": 25,
+      "links": [
+        "package-management#apt-builder",
+        "package-management#pkg-lab",
+        "practical-labs#lab-packages"
+      ],
+      "goal": "Tell an installed package from a proposed change.",
+      "exercise": "Use the builder to preview installing tree. Compare the preview with an action in the offline simulator. Run Lab 07 to inspect the installed Bash package without modifying it.",
+      "check": "You can identify the simulation flag and the dpkg status that confirms installation."
+    },
+    {
+      "day": 14,
+      "topic": "Networking",
+      "title": "Read a guest interface",
+      "minutes": 20,
+      "links": [
+        "networking#net-info",
+        "practical-labs#lab-network"
+      ],
+      "goal": "Match a local interface to an IPv4 route.",
+      "exercise": "Read the sample interface fields. In Lab 11, find loopback and compare any default route with the interface list. An isolated guest may have no default route.",
+      "check": "You can name the interface used by a default route or explain why no match was available. Keep real network values out of shared notes."
+    },
+    {
+      "day": 15,
+      "topic": "Networking",
+      "title": "Trace a connection by layer",
+      "minutes": 20,
+      "links": [
+        "network-calculators#osi",
+        "networking#packet-path",
+        "networking#diagnosis"
+      ],
+      "goal": "Use symptoms to choose a sensible first check.",
+      "exercise": "Explore layers 1, 3 and 7. Compare a disconnected virtual cable, a missing route and a page returning HTTP 404. Work through the four simulated connectivity cases.",
+      "check": "You can explain why a page error from a responding server leads to a different first check than a disconnected cable."
+    },
+    {
+      "day": 16,
+      "topic": "Networking",
+      "title": "Calculate a subnet boundary",
+      "minutes": 25,
+      "links": [
+        "network-calculators#subnet",
+        "network-calculators#challenges"
+      ],
+      "goal": "Predict whether two addresses share an IPv4 subnet.",
+      "exercise": "Compare 192.168.1.25 and 192.168.1.70 first at /24 and then at /26. Check the highlighted bits and solve three guided challenges. Use the calculator only after writing your prediction.",
+      "check": "At /26 you can identify the two blocks beginning at .0 and .64 and explain the 62 host positions in each."
+    },
+    {
+      "day": 17,
+      "topic": "Terminal practice",
+      "title": "Navigate the simulated terminal",
+      "minutes": 15,
+      "links": [
+        "terminal#kt",
+        "filesystem"
+      ],
+      "goal": "Find a document using the terminal prompt as a guide.",
+      "exercise": "Start a fresh simulation. Complete the first four tasks with the hints enabled. Compare the prompt before and after entering Documents. Record the command sequence in your own notes.",
+      "check": "You can reach notes.txt from the simulated home folder and describe its three lines. The simulation starts fresh on reload."
+    },
+    {
+      "day": 18,
+      "topic": "Terminal practice",
+      "title": "Search and copy in one session",
+      "minutes": 20,
+      "links": [
+        "terminal#kt",
+        "practical-labs#lab-organize"
+      ],
+      "goal": "Combine navigation, searching and copying in the right order.",
+      "exercise": "Start from a fresh simulation and repeat the first four steps. Find blue, create practice, copy the note and read the copy. Use the hint button only after trying your own command.",
+      "check": "The simulator shows eight completed tasks. Both copies contain two blue lines and one red line."
+    },
+    {
+      "day": 19,
+      "topic": "Terminal practice",
+      "title": "Repeat the task without hints",
+      "minutes": 15,
+      "links": [
+        "terminal#kt",
+        "linux-commands#command-reference"
+      ],
+      "goal": "Retrieve a command from history and complete a path.",
+      "exercise": "Disable beginner hints in a fresh simulation. Complete the eight tasks again. Use Tab after a partial path and the up arrow to recall a command. Return home and read Documents/notes.txt from there.",
+      "check": "You can access the same note from two different working directories and explain why the typed paths differ."
+    },
+    {
+      "day": 20,
+      "topic": "System administration",
+      "title": "Compare memory and storage",
+      "minutes": 15,
+      "links": [
+        "practical-labs#lab-resources",
+        "linux-commands#command-reference"
+      ],
+      "goal": "Choose the right measurement for a capacity question.",
+      "exercise": "In Lab 08, identify available memory and available filesystem space. Decide which figure matters before saving a large archive in your home folder.",
+      "check": "You can name the relevant command and identify the mount point without confusing memory with disk space."
+    },
+    {
+      "day": 21,
+      "topic": "System administration",
+      "title": "Read one journal entry",
+      "minutes": 20,
+      "links": [
+        "practical-labs#lab-journal",
+        "practical-labs#lab-search"
+      ],
+      "goal": "Separate a timestamp, a source and a message.",
+      "exercise": "Use Lab 09 to compare recent events with the priority-filtered view. If the journal is unavailable, use its synthetic example. Contrast the priority filter with the text search from Lab 04.",
+      "check": "You can label the three parts of an entry and give one reason a warning view might be empty."
+    },
+    {
+      "day": 22,
+      "topic": "System administration",
+      "title": "Match a shell to its process",
+      "minutes": 15,
+      "links": [
+        "practical-labs#lab-processes",
+        "practical-labs#lab-identity"
+      ],
+      "goal": "Distinguish a running process from the account that owns it.",
+      "exercise": "Run Lab 10 in two separate terminal tabs. Compare the PID column within each tab. Use Lab 06 to check whether the user stayed the same.",
+      "check": "You can explain why two shells can share a user ID while their process IDs differ."
+    },
+    {
+      "day": 23,
+      "topic": "Bash scripting",
+      "title": "Read a Bash script",
+      "minutes": 15,
+      "links": [
+        "practical-labs#lab-script",
+        "practical-labs#lab-packages"
+      ],
+      "goal": "Follow the flow from input to a greeting.",
+      "exercise": "Read the three lines between the SCRIPT markers in Lab 14. Identify the interpreter, the variable assignment and the output line. Predict both greetings on paper before running anything.",
+      "check": "You can explain when the script chooses learner and why the quoted name stays together."
+    },
+    {
+      "day": 24,
+      "topic": "Bash scripting",
+      "title": "Check syntax and run a script",
+      "minutes": 20,
+      "links": [
+        "practical-labs#lab-script",
+        "terminal"
+      ],
+      "goal": "Distinguish checking syntax from executing a file.",
+      "exercise": "Run the complete Lab 14 block in a real Kali terminal. Locate the syntax check and the two invocations. Compare their greetings with yesterday’s predictions. Review the browser terminal’s supported commands.",
+      "check": "You can explain why bash -n does not print the greeting and why the simulated terminal cannot run a Bash script."
+    },
+    {
+      "day": 25,
+      "topic": "Bash scripting",
+      "title": "Test a default argument",
+      "minutes": 20,
+      "links": [
+        "practical-labs#lab-script",
+        "permissions"
+      ],
+      "goal": "Test a small script with more than one input.",
+      "exercise": "In a plain text editor, copy the Lab 14 block. In the first greeting invocation only, replace 'Kali student' with 'Study partner'. Leave the no-argument call unchanged. Review the block and run it in Kali in a fresh temporary folder.",
+      "check": "The two greetings address Study partner and learner. You can explain why calling Bash directly works without changing the file mode."
+    },
+    {
+      "day": 26,
+      "topic": "Practical challenges",
+      "title": "Repair a broken path",
+      "minutes": 20,
+      "links": [
+        "practical-labs#lab-troubleshoot",
+        "practical-labs#lab-paths"
+      ],
+      "goal": "Use evidence to diagnose a missing file.",
+      "exercise": "Read Lab 15 up to the failing command. Predict what a directory listing would show, then run the block. Identify the first path component that does not match.",
+      "check": "You can write the corrected relative path and explain why changing permissions would leave the original typo in place."
+    },
+    {
+      "day": 27,
+      "topic": "Practical challenges",
+      "title": "Verify a backup by restoring it",
+      "minutes": 25,
+      "links": [
+        "practical-labs#lab-backup",
+        "practical-labs#lab-organize"
+      ],
+      "goal": "Prove a restored copy matches the source.",
+      "exercise": "Follow Lab 13 with its sample files. Sketch the folder tree inside the archive before extraction. Find both paths passed to cmp and compare the result with your sketch.",
+      "check": "You see Restore verified and can explain why an archive listing alone would provide weaker evidence."
+    },
+    {
+      "day": 28,
+      "topic": "Practical challenges",
+      "title": "Choose a recovery method",
+      "minutes": 25,
+      "links": [
+        "practical-labs#lab-snapshot",
+        "practical-labs#lab-backup"
+      ],
+      "goal": "Decide when to recover one file and when to roll back a guest.",
+      "exercise": "Read Lab 12 and predict which marker survives. Only perform a restore in a disposable VM with independent backups. On WSL or a valued VM, keep this a paper exercise and verify a single-file recovery with Lab 13 instead.",
+      "check": "You can name the surviving marker and identify one later change a rollback would discard. Never count a snapshot as your only backup."
+    },
+    {
+      "day": 29,
+      "topic": "Review",
+      "title": "Review the evidence",
+      "minutes": 25,
+      "links": [
+        "practical-labs#lab-plan",
+        "network-calculators#assessment",
+        "linux-commands#command-reference"
+      ],
+      "goal": "Find two weak spots and correct them.",
+      "exercise": "Review your lab checks and saved commands. Pick one filesystem or administration task and one networking question. Answer both from memory, verify against the lessons and write one correction for each.",
+      "check": "Your notes contain two predictions, two observed results and a specific topic to revisit next week."
+    },
+    {
+      "day": 30,
+      "topic": "Assessment",
+      "title": "Complete the final assessment",
+      "minutes": 35,
+      "links": [
+        "practical-labs#lab-backup",
+        "practical-labs#lab-script",
+        "network-calculators#subnet"
+      ],
+      "goal": "Combine a practical demonstration with a short knowledge check.",
+      "exercise": "Repeat either the archive restore or the greeting script in a fresh workspace. Explain the result without reading the hint. Answer the five questions below, review any mistakes and retry as needed.",
+      "check": "You can explain your practical result and the reasoning behind each answer. Check this day when you are ready, then mark the chapter complete separately."
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "You are in /home/student/Documents. Which relative path points to /home/student/notes.txt?",
+      "options": [
+        "notes.txt",
+        "../notes.txt",
+        "/notes.txt"
+      ],
+      "answer": 1,
+      "why": "Two dots take you to the parent folder. A leading slash would start at the filesystem root."
+    },
+    {
+      "prompt": "What does mode 600 give the owner of a regular file?",
+      "options": [
+        "Read and write",
+        "Read and execute",
+        "Read, write and execute"
+      ],
+      "answer": 0,
+      "why": "The first digit combines 4 for read and 2 for write. The two zeros grant no group or other permissions."
+    },
+    {
+      "prompt": "What does the -s flag do in apt-get -s install tree?",
+      "options": [
+        "Save a backup",
+        "Start a service",
+        "Simulate the installation"
+      ],
+      "answer": 2,
+      "why": "The simulation lets you inspect the proposed changes before deciding whether to apply them."
+    },
+    {
+      "prompt": "Which address shares the /26 block containing 192.168.1.70?",
+      "options": [
+        "192.168.1.25",
+        "192.168.1.96",
+        "192.168.1.129"
+      ],
+      "answer": 1,
+      "why": "The block starts at .64 and ends at .127. The other addresses belong to neighboring blocks."
+    },
+    {
+      "prompt": "What confirms that an extracted file matches the original byte for byte?",
+      "options": [
+        "A successful cmp of the two files",
+        "A matching file name",
+        "A successful syntax check"
+      ],
+      "answer": 0,
+      "why": "A successful comparison checks the contents. A name or a syntax check cannot prove the two copies are identical."
+    }
+  ]
+}

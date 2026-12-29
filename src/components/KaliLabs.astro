@@ -1,0 +1,226 @@
+---
+import labs from '../data/kali/labs.json';
+
+const tracks = ['Files and paths', 'Accounts and system activity', 'Networking, recovery and scripting'];
+const duration = labs.reduce((minutes, lab) => minutes + lab.minutes, 0);
+const number = (i: number) => String(i + 1).padStart(2, '0');
+---
+<div class="guide-prose" id="linux-labs">
+  <section class="lab-plan" id="lab-plan" aria-label="Lab progress" tabindex="-1">
+    <div class="lab-row">
+      <strong role="status" id="lab-count">0 of {labs.length} complete</strong>
+      <span>{duration} min of practice</span>
+    </div>
+    <progress aria-label="Labs completed" max={labs.length} value="0"></progress>
+    <div class="lab-row">
+      <button type="button" id="lab-resume">Start lab 01 →</button>
+      <button type="button" id="lab-reset">Reset lab checks</button>
+    </div>
+    <p id="lab-storage">Lab checks stay in this browser. Mark the chapter complete separately at the end.</p>
+    <label>Jump to a lab
+      <select id="lab-jump" autocomplete="off">
+        <option value="">Choose one of {labs.length} labs</option>
+        {labs.map((lab,i) => <option value={'lab-'+lab.id}>{number(i)} · {lab.title}</option>)}
+      </select>
+    </label>
+  </section>
+  <noscript>All lab steps are available below. Enable JavaScript for copying, answer feedback and saved progress.</noscript>
+  <details class="lab-help">
+    <summary>How the practice folders work</summary>
+    <p>Each temporary exercise uses <code>mktemp -d</code> to create a fresh private folder. The first path printed by <code>pwd</code> tells you where the files are. If setup fails, <code>|| exit 1</code> stops the code inside the parentheses. Your original shell stays open.</p>
+    <p>When the block ends, you return to your original location. Temporary files can remain until the system clears them. To tidy up, inspect the exact printed path in Thunar and move only that practice folder to the Trash. The snapshot exercise uses the guest home folder so the note survives a reboot.</p>
+  </details>
+  {tracks.map((title,group) =>
+    <section class="lab-track">
+      <h2>{title}</h2>
+      {labs.slice(group*5,group*5+5).map((lab,index) => {
+        const i = group*5 + index;
+        return (
+          <details class="lab" id={'lab-'+lab.id}>
+            <summary>
+              <span class="lab-no">{number(i)}</span>
+              <span>
+                <strong>{lab.title}</strong>
+                <span class="lab-meta">{lab.level} · {lab.minutes} min · <span class:list={{rollback:lab.mode==='VM rollback'}}>{lab.mode}</span></span>
+                <span class="lab-check" hidden>✓ Completed</span>
+              </span>
+            </summary>
+            <div class="lab-sheet">
+              <p class="lab-goal">{lab.goal}</p>
+              <p><strong>Before you start</strong> {lab.needs}</p>
+              <h3>Try it</h3>
+              <p class:list={{caution:!!lab.steps}}>{lab.instructions}</p>
+              <pre><code>{lab.command}</code></pre>
+              {lab.steps && <ol>{lab.steps.map(step => <li>{step}</li>)}</ol>}
+              <details class="lab-hint">
+                <summary>Show a hint</summary>
+                <p>{lab.hint}</p>
+              </details>
+              <h3>Expected result</h3>
+              <p>{lab.expected}</p>
+              <p>{lab.why}</p>
+              <div class="verify"><strong>Verify your work</strong><p>{lab.verify}</p></div>
+              <fieldset data-answer={lab.answer} class="lab-question">
+                <legend>{lab.question}</legend>
+                {lab.options.map((option,n) =>
+                  <label><input type="radio" name={'lab-answer-'+lab.id} value={n} autocomplete="off"/> {option}</label>)}
+                <p role="status" aria-atomic="true"></p>
+                <p class="lab-reason" hidden>{lab.reason}</p>
+                <button class="lab-retry" type="button" hidden>Retry question</button>
+              </fieldset>
+              <div class="lab-row">
+                <label class="lab-complete"><input type="checkbox" autocomplete="off"/> Lab {number(i)} complete</label>
+                {labs[i + 1] ? <a href={'#lab-'+labs[i+1].id}>Lab {number(i+1)} →</a> : <a href="#lab-plan">Review progress ↑</a>}
+              </div>
+            </div>
+          </details>
+        );
+      })}
+    </section>
+  )}
+  <h2>Further reading</h2>
+  <p>Return to the <a href="../linux-commands/">command reference</a> for examples or review the <a href="../permissions/">permission calculator</a> before changing a file mode.</p>
+  <ul>
+    <li>Files and backups — <a href="https://man7.org/linux/man-pages/man1/mktemp.1.html">mktemp</a>, <a href="https://man7.org/linux/man-pages/man1/grep.1.html">grep</a>, <a href="https://man7.org/linux/man-pages/man1/chmod.1.html">chmod</a> and <a href="https://man7.org/linux/man-pages/man1/tar.1.html">tar</a>.</li>
+    <li>System information — <a href="https://manpages.debian.org/trixie/dpkg/dpkg-query.1.en.html">dpkg-query</a>, <a href="https://man7.org/linux/man-pages/man1/free.1.html">free</a>, <a href="https://man7.org/linux/man-pages/man1/journalctl.1.html">journalctl</a>, <a href="https://man7.org/linux/man-pages/man1/ps.1.html">ps</a> and <a href="https://man7.org/linux/man-pages/man8/ip-route.8.html">ip-route</a>.</li>
+    <li>Virtual machines — <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html">VirtualBox snapshot operations</a> and <a href="../vmware/">VMware setup and snapshots</a>.</li>
+    <li>Scripting — <a href="https://manpages.debian.org/trixie/bash/bash.1.en.html">Bash manual</a>. Look for parameter expansion and here documents.</li>
+  </ul>
+</div>
+<style is:global>
+#linux-labs { --edge:#355266; --muted:#bad0df; line-height:1.65; }
+#linux-labs [hidden] { display:none; }
+#linux-labs :is(.lab-plan,.lab) { border:1px solid var(--edge); border-radius:12px; background:#101e2b; scroll-margin-top:28px; }
+#linux-labs .lab-plan { padding:18px; border-top:3px solid var(--teal); }
+#linux-labs .lab-row { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; }
+#linux-labs .lab-plan span, #lab-storage, #linux-labs .lab-meta { font-size:.86rem; color:var(--muted); }
+#linux-labs progress { display:block; width:100%; margin:12px 0 16px; height:12px; }
+#linux-labs button { font:600 .88rem/1.35 var(--font-sans); min-height:40px; }
+#linux-labs :is(#lab-reset,.lab-retry) { background:transparent; color:var(--teal); border:1px solid #54798f; }
+#linux-labs button:disabled { opacity:.65; cursor:default; }
+#linux-labs button:enabled:hover { box-shadow:inset 0 0 0 2px #a4d6ff; }
+#linux-labs #lab-storage { margin:12px 0; }
+#linux-labs .lab-plan label { font-size:.9rem; margin-bottom:0; }
+#lab-jump { margin-top:5px; font-size:1rem; text-overflow:ellipsis; }
+#linux-labs summary { color:var(--teal); padding:10px 0; }
+#linux-labs .lab-help { margin-top:10px; }
+#linux-labs .lab { margin:12px 0; }
+#linux-labs .lab[open], #linux-labs .lab:hover { border-color:var(--teal); }
+#linux-labs .lab > summary { display:grid; grid-template-columns:38px minmax(0,1fr) 18px; align-items:center; padding:16px; gap:13px; list-style:none; color:var(--text-primary); }
+#linux-labs .lab > summary::-webkit-details-marker { display:none; }
+#linux-labs .lab > summary::after { content:'+'; color:var(--teal); font:1.45rem var(--font-mono); }
+#linux-labs .lab[open] > summary::after { content:'−'; }
+#linux-labs .lab-no { text-align:center; font:600 1rem/38px var(--font-mono); background:#183d42; border-radius:8px; color:var(--teal); }
+#linux-labs .lab-meta { display:block; margin-top:2px; }
+#linux-labs .lab-check { display:block; font-size:.83rem; color:var(--teal); }
+#linux-labs .lab-check[hidden] { display:none; }
+#linux-labs .lab-sheet { padding:16px 20px; border-top:1px solid var(--edge); }
+#linux-labs .lab-sheet p { margin:0 0 12px; }
+#linux-labs .lab-goal { color:#b3f7ea; font-weight:600; }
+#linux-labs .lab-sheet h3 { margin:22px 0 8px; }
+#linux-labs pre { padding:15px; background:#07131c; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:2; margin:15px 0 22px; }
+#linux-labs pre code { color:#c2f4e7; }
+#linux-labs .kc-copy { margin-bottom:5px; }
+#linux-labs .verify { border-left:3px solid var(--teal); background:#173139; padding:12px 16px; }
+#linux-labs .verify p { margin:4px 0 0; }
+#linux-labs :is(.rollback,.caution) { color:#ffcd97; }
+#linux-labs .lab-question { background:#0c1924; border-color:#476577; margin-bottom:14px; padding:12px; }
+#linux-labs legend { font-weight:600; max-width:100%; padding:0 6px; }
+#linux-labs .lab-question label { cursor:pointer; padding:8px; margin:2px 0; border-radius:6px; }
+#linux-labs .lab-question label:has(:checked) { background:#204050; }
+#linux-labs .lab-question [role=status] { margin:8px 0; }
+#linux-labs .lab-complete { cursor:pointer; font-weight:600; }
+#linux-labs input { vertical-align:middle; width:18px; height:18px; margin-right:4px; }
+@media (max-width:480px) {
+  #linux-labs :is(.lab-sheet,.lab-plan) { padding:12px; }
+  #linux-labs .lab > summary { padding:12px; grid-template-columns:30px minmax(0,1fr) 14px; gap:8px; }
+  #linux-labs .lab-no { line-height:32px; font-size:.87rem; }
+  #linux-labs pre { padding:10px; }
+  #linux-labs .lab-question { padding:8px; }
+}
+</style>
+<script>
+function setupLabs(root: HTMLElement) {
+  const key = 'kali-labs-v1';
+  const labs = Array.from(root.querySelectorAll<HTMLDetailsElement>('.lab'));
+  const progress = root.querySelector('progress')!;
+  const count = root.querySelector('#lab-count')!;
+  const resume = root.querySelector<HTMLButtonElement>('#lab-resume')!;
+  const reset = root.querySelector<HTMLButtonElement>('#lab-reset')!;
+  const jump = root.querySelector<HTMLSelectElement>('#lab-jump')!;
+  const checks = labs.map(lab => lab.querySelector<HTMLInputElement>('input[type=checkbox]')!);
+
+  function update() {
+    const n = checks.filter(input => input.checked).length;
+    progress.value = n;
+    count.textContent = n + ' of ' + labs.length + ' complete';
+    checks.forEach((input,i) => {
+      labs[i].querySelector<HTMLElement>('.lab-check')!.hidden = !input.checked;
+    });
+    const first = checks.findIndex(input => !input.checked);
+    reset.disabled = n === 0;
+    resume.textContent = first < 0 ? 'Review lab 01 →' :
+      (n ? 'Continue with lab ' : 'Start lab ') + String(first + 1).padStart(2,'0') + ' →';
+  }
+  function warn() {
+    root.querySelector('#lab-storage')!.textContent = 'Storage unavailable. Changes to lab checks will last only on this page.';
+  }
+  function restore() {
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+      const saved = new Set(Array.isArray(raw) ? raw : []);
+      checks.forEach((input,i) => input.checked = saved.has(labs[i].id));
+    } catch { warn(); }
+    update();
+  }
+  function save() {
+    update();
+    const ids = labs.filter((_,i) => checks[i].checked).map(lab => lab.id);
+    try { localStorage.setItem(key,JSON.stringify(ids)); } catch { warn(); }
+  }
+  function reveal(id: string) {
+    const lab = labs.find(item => item.id === id);
+    if (!lab) return;
+    lab.open = true;
+    lab.querySelector('summary')!.focus({preventScroll:true});
+    lab.scrollIntoView({block:'start'});
+  }
+  function visit(id: string) {
+    if (location.hash === '#' + id) reveal(id);
+    else location.hash = id;
+  }
+  jump.onchange = () => { if (jump.value) visit(jump.value); jump.value = ''; };
+  resume.onclick = () => visit(labs[Math.max(0,checks.findIndex(box => !box.checked))].id);
+  reset.onclick = () => {
+    if (!confirm('Clear lab checks only? Your chapter progress and files will stay unchanged.')) return;
+    checks.forEach(input => input.checked = false);
+    save();
+    resume.focus();
+  };
+  checks.forEach(input => input.onchange = save);
+  for (const lab of labs) {
+    const quiz = lab.querySelector('fieldset')!;
+    const feedback = quiz.querySelector('[role=status]')!;
+    const retry = quiz.querySelector('button')!;
+    const reason = quiz.querySelector<HTMLElement>('.lab-reason')!.textContent;
+    const answers = quiz.querySelectorAll('input');
+    answers.forEach(input => input.onchange = () => {
+      feedback.textContent = (input.value === quiz.dataset.answer ? 'Correct. ' : 'Review your choice. ') + reason;
+      retry.hidden = false;
+    });
+    retry.onclick = () => {
+      answers.forEach(input => input.checked = false);
+      feedback.textContent = '';
+      retry.hidden = true;
+      answers[0].focus();
+    };
+  }
+  window.addEventListener('hashchange', () => reveal(location.hash.slice(1)));
+  window.addEventListener('storage', e => { if (e.key === key || e.key === null) restore(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  restore();
+  reveal(location.hash.slice(1));
+}
+const labRoot = document.getElementById('linux-labs');
+if (labRoot) setupLabs(labRoot);
+</script>

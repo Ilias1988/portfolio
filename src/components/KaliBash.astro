@@ -1,0 +1,243 @@
+---
+import lessons from '../data/kali/bash-lessons.json';
+import { hubId } from '../data/kali/course';
+
+const duration = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+const number = (index:number) => String(index + 1).padStart(2,'0');
+const sources = import.meta.glob<string>('../../public/downloads/guides/kali-linux-tools-encyclopedia/bash/*.sh', {
+  eager: true, query: '?raw', import: 'default'
+});
+const scripts = lessons.map(lesson => {
+  const name = lesson.slug + '.sh';
+  const href = '/downloads/guides/' + hubId + '/bash/' + name;
+  const source = sources['../../public' + href];
+  if (!source) throw new Error('Missing Bash example ' + name);
+  return { ...lesson, name, href, source };
+});
+---
+<div class="guide-prose" id="kali-bash">
+  <section id="bash-plan" aria-label="Script practice">
+    <div class="bash-row">
+      <strong>Six practice scripts</strong>
+      <span>{duration} min of practice</span>
+    </div>
+    <div class="bash-row bash-progress" hidden>
+      <progress max={scripts.length} value="0" aria-label="Exercises complete"></progress>
+      <span role="status" id="bash-count"></span>
+    </div>
+    <ol>
+      {scripts.map(({slug,title},i) =>
+        <li><a href={'#bash-'+slug}><b>{number(i)}</b> {title}<span hidden> ✓</span></a></li>
+      )}
+    </ol>
+    <p id="bash-storage" hidden>Exercise checks stay in this browser. Mark the chapter complete separately at the end.</p>
+    <noscript>Read the examples and download the scripts below. Enable JavaScript for copying, saved checks and instant quiz feedback.</noscript>
+  </section>
+  {scripts.map(({slug,title,minutes,topic,goal,effect,points,expected,exercise,solution,quiz,name,href,source},i) =>
+    <section class="bash-lesson" id={'bash-'+slug} data-script={slug} aria-labelledby={'title-'+slug}>
+      <div class="bash-row bash-info">
+        <span>Script {number(i)} · {minutes} min</span>
+        <span class:list={{'bash-writes':!!effect}}>{effect ? 'Writes practice files' : 'Read only'}</span>
+      </div>
+      <h2 id={'title-'+slug}>{title}</h2>
+      <p class="bash-topic">{topic}</p>
+      <p>{goal}</p>
+      {effect && <div class="bash-effect" role="note"><strong>Before running</strong><p>{effect}</p></div>}
+      <div class="bash-source">
+        <div class="bash-row">
+          <strong>{name}</strong>
+          <a href={href} download={name} aria-label={'Download '+name}>Download .sh ↓</a>
+        </div>
+        <pre role="region" tabindex="0" aria-label={'Source for '+name}>{source}</pre>
+        <button type="button" class="bash-copy" hidden>Copy source</button>
+      </div>
+      <h3>How it works</h3>
+      <ul>{points.map(point =>
+        <li>{point.split('`').map((part,k) => k%2 ? <code>{part}</code> : part)}</li>
+      )}</ul>
+      <h3>Run in Kali</h3>
+      <pre class="bash-run" tabindex="0"><code>{'bash -n '+name+' && bash '+name}</code></pre>
+      <div class="bash-result"><strong>Expected result</strong>
+        <p>{expected.split('`').map((part,k) => k%2 ? <code>{part}</code> : part)}</p>
+      </div>
+      <h3>Try a variation</h3>
+      <p>{exercise.split('`').map((part,k) => k%2 ? <code>{part}</code> : part)}</p>
+      <details>
+        <summary>Check your prediction</summary>
+        <p>{solution.split('`').map((part,k) => k%2 ? <code>{part}</code> : part)}</p>
+      </details>
+      {effect && <p class="bash-clean">When finished, inspect the exact path printed by each run. You can move just that practice folder to the Trash in Thunar. Temporary storage can be cleared automatically.</p>}
+      <fieldset data-correct={quiz.correct}>
+        <legend>{quiz.question}</legend>
+        {quiz.choices.map((choice,j) =>
+          <label><input type="radio" name={'quiz-'+slug} value={j} autocomplete="off"/><span>{choice}</span></label>
+        )}
+        <p class="bash-feedback" role="status" aria-atomic="true"></p>
+        <p class="bash-why" hidden>{quiz.reason}</p>
+        <noscript><details><summary>Show answer</summary>{quiz.choices[quiz.correct]} — {quiz.reason}</details></noscript>
+      </fieldset>
+      <div class="bash-row">
+        <label class="bash-check" hidden><input type="checkbox" autocomplete="off"/> Exercise {number(i)} complete</label>
+        <a href="#bash-plan">All scripts ↑</a>
+        {scripts[i+1] && <a href={'#bash-'+scripts[i+1].slug}>Script {number(i+1)} →</a>}
+      </div>
+    </section>
+  )}
+  <section id="bash-review">
+    <h2>Review your results</h2>
+    <div class="bash-row" hidden>
+      <strong role="status" id="bash-score"></strong>
+      <button type="button" id="bash-retry">Retry quizzes</button>
+    </div>
+    <p>As a final check, explain why the log filter can print a useful message and still return 1. Compare that with a failed backup. What would a second script need to know before deciding to continue?</p>
+    <details>
+      <summary>Compare your reasoning</summary>
+      <p>Each program defines the meaning of its exit codes. A search with no matches can be a valid result. A failed comparison means the restore has not passed verification. Read the exit status section of the command’s manual before automating that decision.</p>
+    </details>
+    <h3>When a script fails</h3>
+    <ul>
+      <li><strong>No such file or directory</strong> — Compare <code>pwd</code> and <code>ls</code> with the download location. Check for an extra filename extension or a numbered duplicate.</li>
+      <li><strong>Unexpected token</strong> — Run <code>bash -n</code> with the filename. Check the preceding lines for a missing quote or closing <code>fi</code>, <code>done</code> or <code>esac</code>. Confirm that the editor saved Linux line endings.</li>
+      <li><strong>Permission denied</strong> — Run the readable file with Bash as shown. Check its location and owner before changing permissions.</li>
+    </ul>
+    <h3>Further reading</h3>
+    <p>Look up quoting and arrays in the <a href="https://tiswww.case.edu/php/chet/bash/bashref.html">Bash Reference Manual</a>. Compare the manual pages for <a href="https://man7.org/linux/man-pages/man1/df.1.html">df</a>, <a href="https://man7.org/linux/man-pages/man1/mktemp.1.html">mktemp</a>, <a href="https://man7.org/linux/man-pages/man1/tar.1.html">tar</a> and <a href="https://man7.org/linux/man-pages/man1/grep.1.html">grep</a>. For more practice, return to <a href="../practical-labs/#lab-script">Lab 14</a> or the <a href="../references/#ref-commands">command manuals</a>.</p>
+  </section>
+</div>
+<style is:global>
+#kali-bash { --edge:#395363; --panel:#101e2b; margin:24px 0; line-height:1.62; }
+#kali-bash [hidden] { display:none!important; }
+#kali-bash :is(section,fieldset),#bash-basics { scroll-margin-top:94px; }
+#kali-bash :is(a,button,input,summary,pre):focus-visible,#bash-basics summary:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+#kali-bash :is(code,legend,label),.kc[data-current=bash-scripting] .guide-prose code { overflow-wrap:anywhere; }
+#kali-bash :is(#bash-plan,.bash-source,details),#bash-basics { background:var(--panel,#101e2b); border:1px solid #395363; border-radius:12px; padding:16px; }
+#kali-bash summary,#bash-basics summary { color:var(--teal); font-weight:600; }
+#kali-bash :is(.bash-effect,details,.bash-result) p,#bash-basics p { margin:9px 0 0; }
+#kali-bash .bash-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:9px 14px; }
+#kali-bash .bash-progress { margin:14px 0; }
+#kali-bash progress { min-width:90px; flex:1; height:12px; }
+#bash-plan ol { list-style:none; padding:0; margin:14px 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr)); gap:7px; }
+#bash-plan li { padding:0; margin:0; }
+#bash-plan li a { display:block; height:100%; padding:11px 9px; border:1px solid var(--edge); border-radius:7px; color:#e7f2fc; font-size:.9rem; }
+#bash-plan li a:hover { border-color:var(--teal); }
+#bash-plan li :is(b,span) { font-family:var(--font-mono); color:var(--teal); margin-right:6px; }
+#kali-bash :is(#bash-storage,.bash-clean) { color:#bcd2e2; font-size:.89rem; margin:14px 0 0; }
+#kali-bash .bash-lesson { margin-top:32px; border-top:1px solid var(--edge); padding-top:24px; }
+#kali-bash .bash-info { color:#c3d6e5; font:600 .85rem/1.5 var(--font-mono); }
+#kali-bash .bash-info span:last-child { color:#8cebd9; }
+#kali-bash .bash-info span.bash-writes { color:#ffd390; }
+#kali-bash .bash-lesson h2 { margin:8px 0 4px; padding:0; border:0; font-size:1.55rem; }
+#kali-bash .bash-topic { margin:0 0 12px; color:#a5e8e0; font-size:.97rem; }
+#kali-bash :is(.bash-effect,.bash-result) { margin:15px 0; padding:14px 16px; background:#0f262c; border-left:3px solid var(--teal); }
+#kali-bash .bash-effect { background:#2b241d; border-color:#ffd390; }
+#kali-bash .bash-effect strong { color:#ffd390; }
+#kali-bash .bash-source { padding:0; }
+#kali-bash .bash-source .bash-row { padding:11px 15px; font-size:.93rem; }
+#kali-bash .bash-source strong { font-family:var(--font-mono); overflow-wrap:anywhere; }
+#kali-bash pre { padding:15px; margin:12px 0; font-size:1rem; background:#081520; border-color:var(--edge); }
+#kali-bash .bash-source pre { margin:0; border:0; border-block:1px solid var(--edge); border-radius:0; font:.85rem/1.7 var(--font-mono); color:#dbf6ed; overflow-wrap:anywhere; }
+#kali-bash pre code { color:#dbf6ed; font-size:.85rem; }
+#kali-bash .bash-run { white-space:pre-wrap; }
+#kali-bash button { font:600 .88rem/1.35 var(--font-sans); min-height:42px; }
+#kali-bash pre+.kc-copy { margin:10px 0 16px; }
+#kali-bash .bash-source .bash-copy { margin:10px 15px; }
+#kali-bash h3 { margin:22px 0 8px; }
+#kali-bash fieldset { margin-bottom:12px; }
+#kali-bash legend { color:#eff6fc; font-weight:600; font-size:1.02rem; max-width:100%; }
+#kali-bash label { display:flex; align-items:center; gap:10px; padding:9px; cursor:pointer; font-size:.94rem; }
+#kali-bash fieldset label { border:1px solid var(--edge); border-radius:7px; margin:7px 0; }
+#kali-bash fieldset label:has(:checked) { border-color:var(--teal); background:#173543; }
+#kali-bash input { width:18px; height:18px; flex-shrink:0; }
+#kali-bash .bash-feedback:empty { margin:0; }
+#kali-bash .bash-feedback:not(:empty) { font-weight:600; margin:12px 0 0; }
+#kali-bash .bash-feedback[data-ok=false] { color:#ffcd94; }
+#kali-bash .bash-why { margin:5px 0 0; }
+#kali-bash #bash-review .bash-row { margin-bottom:16px; }
+#kali-bash .bash-check { margin:0; padding-left:0; }
+@media(max-width:600px) {
+  #kali-bash :is(#bash-plan,pre,details) { padding:12px; }
+  #kali-bash .bash-source pre { white-space:pre-wrap; }
+}
+</style>
+<script>
+  function setupBash(root: HTMLElement) {
+    const key = 'kali-bash-exercises-v1';
+    const sections = [...root.querySelectorAll<HTMLElement>('.bash-lesson')];
+    const plan = root.querySelector<HTMLElement>('#bash-plan')!;
+    const bar = plan.querySelector('progress')!;
+    const checks = sections.map(section => ({
+      id: section.dataset.script!,
+      input: section.querySelector<HTMLInputElement>('.bash-check input')!,
+      mark: plan.querySelector<HTMLElement>('a[href="#'+section.id+'"] span')!,
+    }));
+    function warn() {
+      plan.querySelector('#bash-storage')!.textContent = 'Browser storage unavailable. Checks last only on this page.';
+    }
+    function updateChecks() {
+      for (const {input,mark} of checks) mark.hidden = !input.checked;
+      const count = checks.filter(check => check.input.checked).length;
+      bar.value = count;
+      plan.querySelector('#bash-count')!.textContent = count + ' of ' + checks.length + ' exercises complete';
+    }
+    try {
+      const previous: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+      for (const {id,input} of checks) input.checked = Array.isArray(previous) && previous.includes(id);
+    } catch { warn(); }
+    updateChecks();
+    for (const {input} of checks) input.addEventListener('change',() => {
+      updateChecks();
+      const completed = checks.filter(check => check.input.checked).map(check => check.id);
+      try { localStorage.setItem(key,JSON.stringify(completed)); } catch { warn(); }
+    });
+
+    const quizzes = [...root.querySelectorAll('fieldset')];
+    function score() {
+      let answered = 0, correct = 0;
+      for (const field of quizzes) {
+        const picked = field.querySelector<HTMLInputElement>('input:checked');
+        if (picked) {
+          answered++;
+          if (picked.value === field.dataset.correct) correct++;
+        }
+      }
+      root.querySelector('#bash-score')!.textContent = correct + ' of ' + quizzes.length + ' correct · ' + (quizzes.length - answered) + ' unanswered';
+    }
+    function showAnswer(field: HTMLFieldSetElement) {
+      const picked = field.querySelector<HTMLInputElement>('input:checked');
+      const message = field.querySelector<HTMLElement>('.bash-feedback')!;
+      const correct = picked?.value === field.dataset.correct;
+      message.dataset.ok = String(correct);
+      message.textContent = !picked ? '' : correct ? 'Correct.' : 'Try again. Review the explanation below.';
+      field.querySelector<HTMLElement>('.bash-why')!.hidden = !picked;
+    }
+    for (const field of quizzes) {
+      showAnswer(field);
+      field.addEventListener('change',() => { showAnswer(field); score(); });
+    }
+    score();
+    root.querySelector('#bash-retry')!.addEventListener('click',() => {
+      for (const field of quizzes) {
+        for (const option of field.querySelectorAll('input')) option.checked = false;
+        showAnswer(field);
+      }
+      score();
+      quizzes[0].querySelector('input')!.focus();
+    });
+    for (const el of root.querySelectorAll<HTMLElement>('.bash-progress,#bash-storage,.bash-check,#bash-review .bash-row')) el.hidden = false;
+    for (const copy of root.querySelectorAll<HTMLButtonElement>('.bash-copy')) {
+      copy.hidden = false;
+      const source = copy.previousElementSibling!.textContent!;
+      let reset: number;
+      copy.addEventListener('click',async () => {
+        try {
+          await navigator.clipboard.writeText(source);
+          copy.textContent = 'Copied · paste into an editor';
+        } catch { copy.textContent = 'Select the source to copy'; }
+        clearTimeout(reset);
+        reset = window.setTimeout(() => { copy.textContent = 'Copy source'; },2500);
+      });
+    }
+  }
+  const bashRoot = document.getElementById('kali-bash');
+  if (bashRoot) setupBash(bashRoot);
+</script>

@@ -1,0 +1,15 @@
+<fieldset id="vm-plan"><legend>Estimate a desktop budget</legend>
+<label>Host memory (GiB)<input type="number" min="1" max="4096" required value="8"></label>
+<label>Physical cores<input type="number" min="1" max="1024" required value="4"></label>
+<p role="status"></p><button type="button">Reset example</button></fieldset>
+<p>This conservative estimate leaves resources for Windows. It caps the guest at 4 GiB and two CPUs. It is not a vendor requirement or a compatibility check.</p>
+<fieldset id="vm-mode"><legend>Network comparison</legend><label>Adapter mode<select><option>Disconnected</option><option>Network address translation (NAT)</option><option>Host-only</option><option>Internal network</option><option>Bridged</option></select></label><p role="status"></p></fieldset>
+<script>(()=>{
+ const box=document.getElementById('vm-plan'),inputs=[...box.querySelectorAll('input')];
+ function estimate(){const [ram,cpu]=inputs.map(i=>i.valueAsNumber);box.querySelector('p').textContent=inputs.some(i=>!i.validity.valid)?'Check both whole numbers.':ram<8||cpu<2?'Review available resources before starting a desktop VM.':`${Math.min(4,Math.floor(ram/4))*1024} MiB and ${Math.min(2,Math.floor(cpu/2))} virtual CPU(s).`}
+ box.oninput=estimate;box.querySelector('button').onclick=()=>{inputs.forEach(i=>i.value=i.defaultValue);estimate()};estimate();
+ const mode=document.getElementById('vm-mode'),select=mode.querySelector('select');
+ const texts=['No link on this adapter. Use for first login.','Outbound access for updates. Not an isolated network.','Host and guests on this virtual network can communicate.','VirtualBox guests on the same internal network can communicate without a direct host link.','The guest joins the physical network. Avoid for this exercise.'];
+ if(location.pathname.includes('/vmware/')){select.remove(3);texts.splice(3,1)}
+ mode.onchange=()=>mode.querySelector('p').textContent=texts[select.selectedIndex];mode.onchange();
+})();</script>
