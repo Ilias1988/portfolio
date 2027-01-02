@@ -59,3 +59,23 @@
 
 /* Keep the supplied transparent OWASP mark legible on dark site surfaces. */
 img[src="/images/guides/owasp-top-10-2025-practical-guide/owasp-top10.png"]{background:#fff}
+
+/* Reporting guide: scoped editorial layout and original text-based diagrams. */
+.report-guide .report-callout{padding:24px 28px;border:1px solid #326849;border-left:4px solid var(--accent-green);border-radius:8px;background:rgba(38,101,63,.12);margin:0 0 34px}
+.report-guide .report-callout p:last-child{margin-bottom:0}
+.report-guide .report-kicker{font:600 .72rem/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--accent-green);margin-bottom:12px}
+.report-guide .report-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0;list-style:none;margin:24px 0}
+.report-guide .report-flow li{margin:0;padding:18px 14px;border:1px solid #365343;border-radius:8px;background:#111e1a;display:flex;flex-direction:column;gap:12px}
+.report-guide .report-flow span{font:500 .8rem/1 var(--font-mono);color:var(--accent-green)}
+.report-guide .report-flow strong{font-size:.87rem;line-height:1.45}
+.report-guide .report-flow small{font-size:.76rem;line-height:1.6;color:var(--text-secondary)}
+.report-guide .report-figure{padding:18px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px}
+.report-guide .report-image-link{display:block;width:fit-content;max-width:100%;margin:auto;border-radius:7px;overflow:hidden;background:#fff}
+.report-guide .report-figure-narrow .report-image-link{max-width:466px}
+.report-guide .report-figure-lifecycle .report-image-link{max-width:570px;background:#f4f7f5;padding:16px}
+.report-guide .report-figure figcaption span{display:block;margin-top:8px;font-size:.75rem}
+.report-guide blockquote{margin:24px 0;padding:4px 24px;border-left:3px solid #4d9d6c;background:rgba(79,142,101,.06)}
+.report-guide blockquote p{margin:16px 0}
+.report-guide .wp-block-table{margin:24px 0}
+.report-guide .wp-block-table:focus-visible{outline:2px solid var(--accent-green);outline-offset:3px}
+@media(max-width:700px){.report-guide .report-flow{grid-template-columns:1fr}.report-guide .report-flow li{display:grid;grid-template-columns:28px 1fr;gap:6px 12px}.report-guide .report-flow small{grid-column:2}.report-guide .report-figure{padding:12px}.report-guide .report-callout{padding:20px}.report-guide blockquote{padding:4px 16px}.report-guide .report-figure-lifecycle .report-image-link{padding:10px}}
